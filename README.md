@@ -16,6 +16,8 @@
 - [`docs/00-overview/roadmap.md`](./docs/00-overview/roadmap.md) — Phase และ timeline
 - [`docs/06-implementation/developer-onboarding.md`](./docs/06-implementation/developer-onboarding.md) — ลงมือทำงาน
 
+**ไฟล์บน Google Drive:** [โฟลเดอร์ GridNova](https://drive.google.com/drive/u/0/folders/1sYDchYS6NxDdS_ERb9YRS4X9ir0u89kX)
+
 ---
 
 ## 🚀 Quick Start
