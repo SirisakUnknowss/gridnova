@@ -14,6 +14,13 @@ export interface ReleaseNote {
 
 export const RELEASES: ReleaseNote[] = [
   {
+    version: '2.2.6', date: '2026-11-29', title: 'Christmas Day Preview',
+    changes: [
+      { icon: 'gift', text: 'December’s Christmas Day Monthly Challenge brings six free cosmetic rewards.' },
+      { icon: 'notes', text: 'A new illustrated announcement appears in News when the collection opens on December 1.' },
+    ],
+  },
+  {
     version: '2.2.1', date: '2026-11-11', title: 'News and Community',
     changes: [
       { icon: 'notes', text: 'Find announcements in your new Inbox. Fresh news can also appear when you open the game.' },

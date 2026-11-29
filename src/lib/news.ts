@@ -13,6 +13,7 @@ import {
   isPwaInstalled,
 } from './retention-prompts';
 import discordLaunchArt from '@images/news/discord-launch.webp';
+import christmasDayArt from '@images/news/christmas-day-2026.webp';
 
 /** text = words only · image = picture only (title kept for the Inbox list and screen readers) · image_text = picture on top, words below */
 export type NewsLayout = 'text' | 'image' | 'image_text';
@@ -33,6 +34,14 @@ export interface NewsItem {
 export const DISCORD_INVITE = 'https://discord.gg/QFRYAaC8qB';
 
 export const BUILTIN_NEWS: NewsItem[] = [
+  {
+    id: 'builtin:christmas-day-2026-12',
+    title: 'Christmas Day Monthly Challenge',
+    body: 'Complete December puzzles to unlock six free Christmas rewards. Claim them before the month ends.',
+    date: '2026-12-01T00:00:00Z',
+    layout: 'image',
+    imageUrl: christmasDayArt,
+  },
   {
     id: 'builtin:discord-launch-2026-11',
     title: 'Join the GridNova Discord!',
@@ -116,6 +125,7 @@ async function fetchRemote(): Promise<NewsItem[]> {
 }
 
 let cache: Promise<NewsItem[]> | null = null;
+let cacheValidUntil = Number.POSITIVE_INFINITY;
 
 function getRetentionNews(): NewsItem[] {
   const items: NewsItem[] = [];
@@ -148,10 +158,16 @@ function getRetentionNews(): NewsItem[] {
 /** All live news, newest first. Remote failures fall back to the built-in list. */
 export function loadNews(force = false): Promise<NewsItem[]> {
   if (IS_CRAZYGAMES) return Promise.resolve([]);
-  if (!cache || force) {
+  if (!cache || force || Date.now() >= cacheValidUntil) {
     cache = fetchRemote()
       .catch(() => [])
-      .then((remote) => [...remote, ...getRetentionNews(), ...BUILTIN_NEWS].sort((a, b) => b.date.localeCompare(a.date)));
+      .then((remote) => {
+        const now = Date.now();
+        const upcoming = BUILTIN_NEWS.map((item) => Date.parse(item.date)).filter((date) => date > now);
+        cacheValidUntil = Math.min(...upcoming, Number.POSITIVE_INFINITY);
+        return [...remote, ...getRetentionNews(), ...BUILTIN_NEWS.filter((item) => Date.parse(item.date) <= now)]
+          .sort((a, b) => b.date.localeCompare(a.date));
+      });
   }
   return cache;
 }
