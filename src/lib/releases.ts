@@ -14,6 +14,13 @@ export interface ReleaseNote {
 
 export const RELEASES: ReleaseNote[] = [
   {
+    version: '2.2.7', date: '2026-11-29', title: 'Challenge a Friend',
+    changes: [
+      { icon: 'trophy', text: 'Finish a Practice, Book, or Random puzzle and challenge a friend to beat your time on the same board.' },
+      { icon: 'sparkle', text: 'Share your challenge card or copy a link to send to a friend.' },
+    ],
+  },
+  {
     version: '2.2.6', date: '2026-11-29', title: 'Christmas Day Preview',
     changes: [
       { icon: 'gift', text: 'December’s Christmas Day Monthly Challenge brings six free cosmetic rewards.' },

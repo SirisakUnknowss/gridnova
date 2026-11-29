@@ -1,23 +1,29 @@
-// Share Modal — preview + share/download for Win / Profile / Recap / Invite cards
-import { renderWinCard, renderProfileCard, renderRecapCard, renderInviteCard, buildResultText } from '@lib/share/index';
-import type { WinCardData, ProfileCardData, RecapCardData, InviteCardData } from '@lib/share/index';
+// Share Modal — preview + share/download for Challenge / Win / Profile / Recap / Invite cards
+import { renderWinCard, renderChallengeCard, renderProfileCard, renderRecapCard, renderInviteCard, buildResultText } from '@lib/share/index';
+import type { WinCardData, ChallengeCardData, ProfileCardData, RecapCardData, InviteCardData } from '@lib/share/index';
+import { buildChallengeText } from '@lib/challenge';
 import { ic } from '@ui/icons';
 import downloadIcon from '@images/space/replacements/download-icon.webp';
 import shareIcon from '@images/space/replacements/share-icon.webp';
 
 export interface ShareModalProps {
+  challenge?: ChallengeCardData;
   win?: WinCardData;
   profile?: ProfileCardData;
   recap?: RecapCardData;
   invite?: InviteCardData;
+  initialTab?: 'challenge' | 'win' | 'profile' | 'recap' | 'invite';
   referralCode?: string;
+  timeAttackTier?: 'sprint' | 'rush' | 'marathon';
+  challengeUrl?: string;
   onClose?: () => void;
   onToast?: (msg: string) => void;
 }
 
-type CardType = 'win' | 'profile' | 'recap' | 'invite';
+type CardType = 'challenge' | 'win' | 'profile' | 'recap' | 'invite';
 
 const LABELS: Record<CardType, string> = {
+  challenge: `${ic.trophy(20)} Challenge`,
   invite: `${ic.gift(20)} Invite`,
   win: `${ic.trophy(20)} Result`,
   profile: `${ic.member(20)} Profile`,
@@ -29,13 +35,16 @@ export function showShareModal(props: ShareModalProps): void {
   if (existing) existing.remove();
 
   const available: CardType[] = [];
+  if (props.challenge) available.push('challenge');
   if (props.invite) available.push('invite');
   if (props.win) available.push('win');
   if (props.profile) available.push('profile');
   if (props.recap) available.push('recap');
   if (available.length === 0) return;
 
-  let activeType: CardType = available[0];
+  let activeType: CardType = props.initialTab && available.includes(props.initialTab)
+    ? props.initialTab
+    : available[0];
   let activeBlob: Blob | null = null;
   let renderVersion = 0;
 
@@ -63,6 +72,11 @@ export function showShareModal(props: ShareModalProps): void {
         <canvas id="share-preview-canvas" class="share-preview-canvas"></canvas>
         <div class="share-preview-loading" id="share-preview-loading">Generating...</div>
       </div>
+      ${props.challenge ? `
+        <div class="share-text-block" id="share-challenge-block">
+          <button class="btn btn--secondary btn--small" id="share-copy-challenge-link" style="width:100%;">Copy Challenge Link</button>
+        </div>
+      ` : ''}
       ${props.win ? `
         <div class="share-text-block" id="share-text-block">
           <pre class="share-text-preview" id="share-text-preview"></pre>
@@ -87,15 +101,39 @@ export function showShareModal(props: ShareModalProps): void {
   const referralCode = rawReferralCode && rawReferralCode !== '—' && rawReferralCode !== 'GRIDNOVA' ? rawReferralCode : undefined;
   const shareUrl = referralCode ? `https://gridnova.pages.dev/?ref=${referralCode}` : 'https://gridnova.pages.dev';
   const resultText = props.win
-    ? buildResultText({ result: props.win.result, date: props.win.date, rank: props.win.rank, referralCode })
+    ? buildResultText({
+      result: props.win.result,
+      mode: props.win.mode,
+      date: props.win.date,
+      rank: props.win.rank,
+      streak: props.win.streak,
+      timeAttackTier: props.timeAttackTier,
+      referralCode,
+      challengeUrl: props.challengeUrl,
+    })
     : '';
+  const challengeShareText = props.challenge
+    ? buildChallengeText(props.challenge.challenge, referralCode)
+    : '';
+  const challengeBlock = root.querySelector<HTMLElement>('#share-challenge-block');
   const textBlock = root.querySelector<HTMLElement>('#share-text-block');
   const textPreview = root.querySelector<HTMLElement>('#share-text-preview');
   if (textPreview) textPreview.textContent = resultText;
   function syncTextBlock() {
+    if (challengeBlock) challengeBlock.style.display = activeType === 'challenge' ? '' : 'none';
     if (textBlock) textBlock.style.display = activeType === 'win' ? '' : 'none';
   }
   syncTextBlock();
+
+  root.querySelector('#share-copy-challenge-link')?.addEventListener('click', async () => {
+    if (!props.challenge) return;
+    try {
+      await navigator.clipboard.writeText(props.challenge.challengeUrl);
+      props.onToast?.('Challenge link copied — paste it with your image!');
+    } catch {
+      props.onToast?.('Could not copy');
+    }
+  });
 
   root.querySelector('#share-copy-text')?.addEventListener('click', async () => {
     try {
@@ -145,6 +183,7 @@ export function showShareModal(props: ShareModalProps): void {
     activeBlob = null;
 
     let blob: Blob | null = null;
+    if (type === 'challenge' && props.challenge) blob = await renderChallengeCard(props.challenge);
     if (type === 'invite' && props.invite) blob = await renderInviteCard(props.invite);
     if (type === 'win' && props.win) blob = await renderWinCard(props.win);
     if (type === 'profile' && props.profile) blob = await renderProfileCard(props.profile);
@@ -218,7 +257,11 @@ export function showShareModal(props: ShareModalProps): void {
     if (!activeBlob) return;
     // On the win tab, share the spoiler-free result text — that's the part
     // that travels and gets people curious. Elsewhere just the link.
-    const shareText = activeType === 'win' && resultText ? resultText : shareUrl;
+    const shareText = activeType === 'challenge' && challengeShareText
+      ? challengeShareText
+      : activeType === 'win' && resultText
+        ? resultText
+        : shareUrl;
     const file = new File([activeBlob], `gridnova-${activeType}.png`, { type: 'image/png' });
     if (navigator.share && navigator.canShare?.({ files: [file] })) {
       try {
