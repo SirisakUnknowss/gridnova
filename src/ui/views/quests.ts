@@ -28,15 +28,27 @@ interface Quest {
 // Icon is chosen by what the quest measures (trigger_type), so any quest_id in
 // the catalog renders correctly without a per-id lookup.
 const TRIGGER_ICON: Record<string, () => string> = {
-  play_daily:       () => ic.daily(16),
-  play_any:         () => ic.gamepad(16),
-  play_practice:    () => ic.gamepad(16),
-  play_level:       () => ic.gamepad(16),
-  win_no_hint:      () => ic.brain(16),
-  win_no_mistake:   () => ic.target(16),
-  win_fast:         () => ic.zap(16),
-  leaderboard_rank: () => ic.trophy(16),
-  login:            () => ic.star(16),
+  play_daily:          () => ic.daily(16),
+  play_any:            () => ic.gamepad(16),
+  play_practice:       () => ic.practice(16),
+  play_level:          () => ic.practice(16),
+  play_time_attack:    () => ic.timeAttack(16),
+  time_attack_margin:  () => ic.clock(16),
+  play_random:         () => ic.dice(16),
+  random_streak:       () => ic.streak(16),
+  play_monthly:        () => ic.gift(16),
+  earn_coins:          () => ic.coin(16),
+  earn_xp:             () => ic.star(16),
+  score_single:        () => ic.rocket(16),
+  score_total:         () => ic.chart(16),
+  play_modes_variety:  () => ic.sparkle(16),
+  play_levels_variety: () => ic.puzzle(16),
+  win_no_hint:         () => ic.brain(16),
+  win_no_mistake:      () => ic.target(16),
+  win_flawless:        () => ic.medal(16),
+  win_fast:            () => ic.zap(16),
+  leaderboard_rank:    () => ic.trophy(16),
+  login:               () => ic.star(16),
 };
 
 function questTitle(q: Quest): string {
@@ -94,7 +106,7 @@ async function renderQuests(container: HTMLElement, opts: RenderQuestsOptions, c
             <div class="quest-bar-fill" style="width:${pct}%"></div>
           </div>
           <div class="quest-meta">
-            <span>${q.progress}/${q.target}</span>
+            <span>${q.progress.toLocaleString('en-US')}/${q.target.toLocaleString('en-US')}</span>
             <span>${ic.coin(12)} ${q.reward_coin}${q.reward_xp ? ` · ${ic.star(12)} ${q.reward_xp}` : ''}</span>
           </div>
         </div>

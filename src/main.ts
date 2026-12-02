@@ -30,6 +30,13 @@ import { mountGameView, type GameResult } from './ui/views/game';
 import { consumeForStart, refundForWin, refreshHearts, showHeartsModal, showHeartConfirm } from './ui/components/hearts';
 import { showWinModal } from './ui/views/win-modal';
 import { showShareModal } from './ui/views/share-modal';
+import { showChallengeModal } from './ui/views/challenge-modal';
+import {
+  buildChallengeUrl,
+  compareChallengeResult,
+  readChallengeFromSearch,
+  type FriendChallenge,
+} from './lib/challenge';
 import type { WinCardData } from './lib/share';
 import { mountSplash } from './ui/views/splash';
 import { showAuthModal } from './ui/views/auth-modal';
@@ -783,7 +790,7 @@ async function playPractice(level: Difficulty) {
     puzzle: puzzleData.puzzle,
     solution: puzzleData.solution,
     stage,
-    onWin: (result) => void handleWin(result, undefined, 'practice'),
+    onWin: (result) => void handleWin(result, undefined, 'practice', { challengeSeed: seed }),
     onExit: showPractice,
     onNewGame: () => void playPractice(level),
   });
@@ -808,7 +815,7 @@ async function playBook(level: Difficulty) {
     puzzle: puzzleData.puzzle,
     solution: puzzleData.solution,
     stage,
-    onWin: (result) => void handleWin(result, undefined, 'practice'),
+    onWin: (result) => void handleWin(result, undefined, 'practice', { challengeSeed: seed }),
     onExit: showBook,
     onNewGame: () => void playBook(level),
   });
@@ -830,7 +837,7 @@ function playBookResume(saved: GameInProgress) {
     solution: puzzleData.solution,
     stage,
     resume: saved,
-    onWin: (result) => void handleWin(result, undefined, 'practice'),
+    onWin: (result) => void handleWin(result, undefined, 'practice', { challengeSeed: seed }),
     onExit: showBook,
     onNewGame: () => void playBook(level),
   });
@@ -853,7 +860,7 @@ async function playRandom() {
     solution: puzzleData.solution,
     onWin: (result) => {
       if (gate.consumed) void refundForWin();
-      void handleWin(result, undefined, 'random');
+      void handleWin(result, undefined, 'random', { challengeSeed: seed });
       void api.recordRandomModeResult(true).catch(() => {});
     },
     onLose: () => {
@@ -863,6 +870,31 @@ async function playRandom() {
     onNewGame: () => playRandom(),
   });
   currentUnmount = view.unmount;
+}
+
+function playChallenge(challenge: FriendChallenge) {
+  const puzzleData = generatePuzzle({ difficulty: challenge.difficulty, seed: challenge.seed });
+  clearView('game_challenge');
+  const view = mountGameView(root, {
+    mode: 'practice',
+    difficulty: challenge.difficulty,
+    puzzle: puzzleData.puzzle,
+    solution: puzzleData.solution,
+    onWin: (result) => {
+      const outcome = compareChallengeResult(challenge, result.timeSeconds);
+      void handleWin(result, undefined, 'practice', {
+        challengeSeed: challenge.seed,
+        challengeOutcome: outcome.message,
+      });
+    },
+    onExit: showHome,
+    onNewGame: () => playChallenge(challenge),
+  });
+  currentUnmount = view.unmount;
+}
+
+async function shareFriendChallenge(seed: string, result: GameResult) {
+  await shareResult(result, undefined, undefined, undefined, undefined, undefined, seed, 'challenge');
 }
 
 function showLoadingOverlay(text = 'Saving your score...'): () => void {
@@ -877,7 +909,12 @@ function showLoadingOverlay(text = 'Saving your score...'): () => void {
   return () => overlay.remove();
 }
 
-async function handleWin(result: GameResult, date?: string, modeOverride?: WinCardData['mode']) {
+async function handleWin(
+  result: GameResult,
+  date?: string,
+  modeOverride?: WinCardData['mode'],
+  extra?: { challengeSeed?: string; challengeOutcome?: string },
+) {
   const scoreInput = {
     difficulty: result.difficulty,
     timeSeconds: result.timeSeconds,
@@ -977,8 +1014,12 @@ async function handleWin(result: GameResult, date?: string, modeOverride?: WinCa
     coinsEarned: coins,
     xpEarned: xp,
     isGuest,
+    challengeOutcome: extra?.challengeOutcome,
     onContinue: showHome,
-    onShare: !IS_CRAZYGAMES ? () => void shareResult(result, date, rank, totalPlayers, cardMode) : undefined,
+    onChallengeFriend: !IS_CRAZYGAMES && extra?.challengeSeed
+      ? () => void shareFriendChallenge(extra.challengeSeed!, result)
+      : undefined,
+    onShare: !IS_CRAZYGAMES ? () => void shareResult(result, date, rank, totalPlayers, cardMode, undefined, extra?.challengeSeed) : undefined,
     onSignUp: isGuest && ACCOUNTS_ENABLED ? () => showAuthModal({
       mode: 'signup',
       onSuccess: async () => {
@@ -1035,7 +1076,7 @@ async function handleTimeAttackWin(result: GameResult, tier: TimeAttackTier, tic
     xpEarned: xp,
     isGuest: false,
     onContinue: () => showTimeAttackLeaderboard(tier),
-    onShare: !IS_CRAZYGAMES ? () => void shareResult(finalResult, undefined, rank ?? undefined, totalPlayers ?? undefined, 'time-attack') : undefined,
+    onShare: !IS_CRAZYGAMES ? () => void shareResult(finalResult, undefined, rank ?? undefined, totalPlayers ?? undefined, 'time-attack', tier) : undefined,
   });
 }
 
@@ -1080,6 +1121,9 @@ async function shareResult(
   rank?: number,
   total?: number,
   mode?: WinCardData['mode'],
+  timeAttackTier?: TimeAttackTier,
+  challengeSeed?: string,
+  initialTab?: 'challenge' | 'win' | 'profile' | 'recap' | 'invite',
 ) {
   const state = useStore.getState();
   const profile = state.profile;
@@ -1099,8 +1143,21 @@ async function shareResult(
     monthly = recapData;
   }
   const displayName = profile?.display_name || profile?.username || 'Player';
+  const challengePayload: FriendChallenge | undefined = challengeSeed
+    ? { seed: challengeSeed, difficulty: result.difficulty, targetTime: result.timeSeconds, challenger: displayName }
+    : undefined;
+  const challengeUrl = challengePayload
+    ? buildChallengeUrl(challengePayload, referralCode || undefined)
+    : undefined;
 
   showShareModal({
+    challenge: challengePayload && challengeUrl ? {
+      challenge: challengePayload,
+      puzzle: result.puzzle,
+      mistakes: result.mistakes,
+      hintsUsed: result.hintsUsed,
+      challengeUrl,
+    } : undefined,
     win: {
       result,
       mode: mode ?? result.mode,
@@ -1127,7 +1184,10 @@ async function shareResult(
       displayName,
       referralCode: referralCode || undefined,
     } : undefined,
+    initialTab: initialTab ?? 'win',
     referralCode: referralCode || undefined,
+    timeAttackTier,
+    challengeUrl,
     onToast: toast,
   });
 }
@@ -1199,9 +1259,18 @@ async function boot() {
   initSound();
   void playBgMusic();
 
-  // Capture referral code and OAuth callback params from URL before Supabase or any redirect mutates location
-  const refCode = new URLSearchParams(window.location.search).get('ref');
+  // Capture referral code, friend challenge, and OAuth callback params from URL before Supabase or any redirect mutates location
+  const searchParams = new URLSearchParams(window.location.search);
+  const devPreview = import.meta.env.DEV ? searchParams.get('preview') : null;
+  const refCode = searchParams.get('ref');
   if (refCode) localStorage.setItem('gridnova_ref', refCode);
+  const pendingChallenge = readChallengeFromSearch(window.location.search);
+  if (pendingChallenge && window.location.search.includes('c=')) {
+    const cleaned = new URLSearchParams(window.location.search);
+    cleaned.delete('c');
+    const qs = cleaned.toString();
+    window.history.replaceState({}, document.title, qs ? `${window.location.pathname}?${qs}` : window.location.pathname);
+  }
   const initialHasOAuthCallback =
     window.location.hash.includes('access_token') ||
     window.location.search.includes('code=') ||
@@ -1308,17 +1377,48 @@ async function boot() {
     clearInterval(heartbeatInterval);
   });
 
-  // Show onboarding once per device (after home is mounted so it has a backdrop)
-  if (!hasCompletedOnboarding()) {
-    showOnboarding({ onFinish: () => { /* user is on home; quest list will pick up name on next render */ showHome(); } });
-  } else if (shouldAutoShowWhatsNew()) {
-    // Returning player who just updated — surface what changed (important
-    // this release since coins/level were rebalanced under them).
-    showWhatsNew();
+  // If the visitor arrived from a Challenge a Friend link, surface it immediately
+  // and avoid popping launch announcements over an active timed challenge board.
+  if (import.meta.env.DEV && devPreview === 'challenge-card') {
+    const sample = generatePuzzle({ difficulty: 'medium', seed: 'practice:medium:42' });
+    const sampleChallenge: FriendChallenge = {
+      seed: 'practice:medium:42',
+      difficulty: 'medium',
+      targetTime: 192,
+      challenger: 'Alex',
+    };
+    showShareModal({
+      challenge: {
+        challenge: sampleChallenge,
+        puzzle: sample.puzzle,
+        mistakes: 0,
+        hintsUsed: 0,
+        challengeUrl: buildChallengeUrl(sampleChallenge),
+      },
+      initialTab: 'challenge',
+      onToast: toast,
+    });
+  } else if (pendingChallenge) {
+    showChallengeModal({
+      challenge: pendingChallenge,
+      onAccept: () => playChallenge(pendingChallenge),
+      onDecline: () => {
+        monthlyWelcomeReady = true;
+        void runLaunchAnnouncements();
+      },
+    });
+  } else {
+    if (!hasCompletedOnboarding()) {
+      showOnboarding({ onFinish: () => { /* user is on home; quest list will pick up name on next render */ showHome(); } });
+    } else if (shouldAutoShowWhatsNew()) {
+      // Returning player who just updated — surface what changed (important
+      // this release since coins/level were rebalanced under them).
+      showWhatsNew();
+    }
+    monthlyWelcomeReady = true;
+    // Waits for onboarding / What's New / the monthly welcome to close first.
+    void runLaunchAnnouncements();
   }
-  monthlyWelcomeReady = true;
-  // Waits for onboarding / What's New / the monthly welcome to close first.
-  void runLaunchAnnouncements();
 }
 
 boot().catch((err) => {

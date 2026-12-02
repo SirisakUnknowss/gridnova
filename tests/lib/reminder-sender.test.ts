@@ -32,5 +32,11 @@ describe('staging reminder sender',()=>{
     expect(fetchMock).toHaveBeenCalledWith('https://fcm.googleapis.com/test',expect.objectContaining({redirect:'error',body:expect.any(Uint8Array),headers:expect.objectContaining({'Content-Encoding':'aes128gcm'})}));
     expect(rpc).toHaveBeenCalledWith('finish_staging_daily_reminder',{p_token_id:'qa',p_date:'2026-10-15',p_status:201});
   });
+  it('supports streak_warning kind query param without changing delivery flow',async()=>{
+    const fetchMock=vi.fn(async()=>new Response(null,{status:201}));vi.stubGlobal('fetch',fetchMock);
+    const {callback,rpc}=handler(undefined,[{id:'qa2',token:'https://fcm.googleapis.com/test2',p256dh:'key',auth:'auth',reminder_date:'2026-11-29'}]);
+    expect(await (await callback(new Request('https://test?kind=streak_warning',{method:'POST',headers:{'x-gridnova-scheduler':'test-secret'}}))).json()).toEqual({sent:1,failed:0,total:1});
+    expect(rpc).toHaveBeenCalledWith('finish_staging_daily_reminder',{p_token_id:'qa2',p_date:'2026-11-29',p_status:201});
+  });
 });
 

@@ -31,13 +31,25 @@ export function dailyNumber(date: string): number {
 
 export interface TextResultOptions {
   result: GameResult;
+  /** Game mode override for Time Attack, Random, Monthly, or Book modes. */
+  mode?: 'daily' | 'practice' | 'time-attack' | 'random' | 'monthly' | 'book';
   /** YYYY-MM-DD — required for the Daily puzzle number. */
   date?: string;
   rank?: number;
+  streak?: number;
+  timeAttackTier?: 'sprint' | 'rush' | 'marathon';
   referralCode?: string;
+  /** Optional Challenge a Friend URL replacing the plain site link. */
+  challengeUrl?: string;
 }
 
 export type TextResultInput = TextResultOptions;
+
+const TIER_LABEL: Record<'sprint' | 'rush' | 'marathon', string> = {
+  sprint: 'Sprint',
+  rush: 'Rush',
+  marathon: 'Marathon',
+};
 
 export function buildShareUrl(referralCode?: string): string {
   const code = referralCode?.trim();
@@ -48,24 +60,48 @@ export function buildShareUrl(referralCode?: string): string {
  * Build the shareable result text. Kept deliberately short: a header line,
  * one stat line, and the link.
  */
-export function buildResultText({ result, date, rank, referralCode }: TextResultOptions): string {
-  const isDaily = result.mode === 'daily';
+export function buildResultText({
+  result,
+  mode,
+  date,
+  rank,
+  streak,
+  timeAttackTier,
+  referralCode,
+  challengeUrl,
+}: TextResultOptions): string {
+  const effectiveMode = mode ?? result.mode;
+  const isDaily = effectiveMode === 'daily';
   const n = isDaily && date ? dailyNumber(date) : 0;
+  const diffLabel = DIFF_LABEL[result.difficulty] ?? result.difficulty;
 
-  const header = isDaily && n > 0
-    ? `GridNova Daily #${n}`
-    : `GridNova · ${DIFF_LABEL[result.difficulty] ?? result.difficulty}`;
+  let header: string;
+  if (isDaily && n > 0) {
+    header = `GridNova Daily #${n} · ${diffLabel}`;
+  } else if (effectiveMode === 'time-attack') {
+    const tier = timeAttackTier ? ` (${TIER_LABEL[timeAttackTier]})` : '';
+    header = `GridNova Time Attack${tier}`;
+  } else if (effectiveMode === 'random') {
+    header = `GridNova Random · ${diffLabel}`;
+  } else if (effectiveMode === 'monthly') {
+    header = 'GridNova Monthly Challenge';
+  } else if (effectiveMode === 'book') {
+    header = `GridNova Book Mode · ${diffLabel}`;
+  } else {
+    header = `GridNova · ${diffLabel}`;
+  }
 
   const stats: string[] = [`Time ${formatTime(result.timeSeconds)}`];
   if (result.mistakes === 0 && result.hintsUsed === 0) stats.push('Perfect');
   else if (result.mistakes === 0) stats.push('No mistakes');
   else stats.push(`Mistakes ${result.mistakes}`);
   if (rank && rank > 0) stats.push(`Rank #${rank}`);
+  if (effectiveMode === 'random' && streak && streak > 0) stats.push(`Streak ${streak}`);
 
   return [
-    isDaily && n > 0 ? `${header} · ${DIFF_LABEL[result.difficulty] ?? result.difficulty}` : header,
+    header,
     '',
     stats.join('  ·  '),
-    buildShareUrl(referralCode),
+    challengeUrl ?? buildShareUrl(referralCode),
   ].join('\n');
 }

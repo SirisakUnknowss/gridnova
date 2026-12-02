@@ -3,7 +3,7 @@ import celebration from '@images/space/trophyIcon.webp';
 // Win modal — shown after game completion
 // =====================================================================
 import type { GameResult } from './game';
-import { formatTime } from '@lib/format';
+import { escapeHtml, formatTime } from '@lib/format';
 import { ic } from '@ui/icons';
 
 export interface WinModalProps {
@@ -14,8 +14,10 @@ export interface WinModalProps {
   xpEarned: number;
   isPersonalBest?: boolean;
   isGuest?: boolean;
+  challengeOutcome?: string;
   onContinue: () => void;
   onShare?: () => void;
+  onChallengeFriend?: () => void;
   onSignUp?: () => void;
 }
 
@@ -95,7 +97,7 @@ function launchConfetti(container: HTMLElement): () => void {
 }
 
 export function showWinModal(props: WinModalProps): void {
-  const { result, rank, totalPlayers, coinsEarned, xpEarned, isPersonalBest, isGuest } = props;
+  const { result, rank, totalPlayers, coinsEarned, xpEarned, isPersonalBest, isGuest, challengeOutcome } = props;
 
   const existing = document.getElementById('win-modal-root');
   if (existing) existing.remove();
@@ -126,6 +128,7 @@ export function showWinModal(props: WinModalProps): void {
         </div>
       </div>
 
+      ${challengeOutcome ? `<p style="color:var(--brand-primary);font-weight:700;font-size:15px;margin-bottom:8px;">${ic.trophy(14)} ${escapeHtml(challengeOutcome)}</p>` : ''}
       ${rank ? `<p style="font-size:14px;margin-bottom:8px;">${ic.trophy(14)} Rank #${rank}${totalPlayers ? ` / ${totalPlayers}` : ''}</p>` : ''}
       ${isPersonalBest ? `<p style="color:var(--brand-primary);font-weight:600;">${ic.trophy(14)} New Personal Best!</p>` : ''}
 
@@ -138,6 +141,12 @@ export function showWinModal(props: WinModalProps): void {
           <p>Save your streak & see leaderboard ranks</p>
           <button class="btn btn--accent" id="win-signup">Create free account</button>
         </div>
+      ` : ''}
+
+      ${props.onChallengeFriend ? `
+        <button class="btn btn--secondary" id="win-challenge-friend" style="width:100%;margin-bottom:8px;">
+          Challenge a Friend (Same Board)
+        </button>
       ` : ''}
 
       <div class="modal-buttons">
@@ -161,6 +170,9 @@ export function showWinModal(props: WinModalProps): void {
   });
   wrapper.querySelector('#win-share')?.addEventListener('click', () => {
     props.onShare?.();
+  });
+  wrapper.querySelector('#win-challenge-friend')?.addEventListener('click', () => {
+    props.onChallengeFriend?.();
   });
   wrapper.querySelector('#win-signup')?.addEventListener('click', () => {
     close();

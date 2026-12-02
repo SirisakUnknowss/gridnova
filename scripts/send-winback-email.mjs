@@ -10,8 +10,8 @@
 
 import fs from 'node:fs';
 
-const PLAY_URL = 'https://gridnova.pages.dev/?utm_source=winback_email&utm_medium=email&utm_campaign=nov2026_comeback';
-const SUBJECT = 'GridNova อัปเดตใหญ่! เพิ่มโหมด Time Attack + Monthly Challenge — กลับมาลองโจทย์วันนี้กัน';
+const PLAY_URL = 'https://gridnova.pages.dev/?utm_source=winback_email&utm_medium=email&utm_campaign=dec2026_christmas';
+const SUBJECT = '🎄 GridNova เดือนธันวาคม: Christmas Challenge เปิดแล้ว! เก็บ 6 ไอเทมลิมิเต็ดฟรี';
 
 function escapeHtml(s) {
   return String(s || '')
@@ -30,27 +30,27 @@ function buildHtml(displayName) {
   <table role="presentation" width="100%" cellspacing="0" cellpadding="0" style="max-width:520px;margin:0 auto;background:#131626;border:1px solid rgba(255,255,255,0.1);border-radius:18px;overflow:hidden;">
     <tr>
       <td style="padding:28px 24px 18px;text-align:center;background:linear-gradient(135deg,#667eea,#764ba2);">
-        <div style="font-size:12px;font-weight:700;letter-spacing:1.4px;text-transform:uppercase;color:rgba(255,255,255,0.85);">GRIDNOVA SUDOKU</div>
-        <h1 style="margin:8px 0 0;font-size:24px;line-height:1.25;color:#ffffff;">อัปเดตใหม่พร้อมให้ลุยแล้ว!</h1>
+        <div style="font-size:12px;font-weight:700;letter-spacing:1.4px;text-transform:uppercase;color:rgba(255,255,255,0.85);">GRIDNOVA SUDOKU · DECEMBER EVENT</div>
+        <h1 style="margin:8px 0 0;font-size:24px;line-height:1.25;color:#ffffff;">Christmas Challenge เปิดให้เล่นแล้ว!</h1>
       </td>
     </tr>
     <tr>
       <td style="padding:24px;">
         <p style="margin:0 0 14px;font-size:15px;line-height:1.6;color:#e2e8f0;">${greeting} 👋</p>
         <p style="margin:0 0 16px;font-size:14.5px;line-height:1.65;color:#cbd5e1;">
-          ไม่ได้เจอกันสักพักเลย! ตอนนี้ <strong>GridNova</strong> อัปเดตฟีเจอร์ใหม่หลายอย่างที่ช่วยให้เล่นสนุกและท้าทายกว่าเดิม:
+          กิจกรรมพิเศษประจำเดือนธันวาคม <strong>Christmas Day Monthly Challenge</strong> เปิดให้ลุยแล้วครับ! เล่นโจทย์ประจำเดือนเก็บสะสมวันเพื่อปลดล็อกของรางวัลลิมิเต็ดฟรีทั้ง 6 ชิ้น:
         </p>
         <table role="presentation" width="100%" cellspacing="0" cellpadding="0" style="background:#191d32;border:1px solid rgba(255,255,255,0.08);border-radius:12px;margin:0 0 20px;">
           <tr><td style="padding:14px 16px;font-size:14px;line-height:1.7;color:#e2e8f0;">
+            🎄 <strong>Christmas Collection (1–31 ธ.ค.)</strong> — ปลดล็อก Snowflake Girl, Christmas Boy, กรอบ Candy Cane Orbit, Starlight Wreath และธีม Winter Wonderland / Christmas Eve ฟรี!<br>
+            ⚔️ <strong>ใหม่! Challenge a Friend</strong> — จบเกมแล้วกดส่งลิงก์ท้าเพื่อนเล่นกระดานเดียวกันเป๊ะ วัดกันไปเลยใครไวกว่า<br>
             ⏱️ <strong>Time Attack</strong> — แข่งจับเวลาถอยหลัง 3 ระดับ (Sprint / Rush / Marathon) พร้อมบอร์ดจัดอันดับแยก<br>
-            🗓️ <strong>Monthly Challenge &amp; Daily Puzzle</strong> — โจทย์ใหม่ทุกวัน สะสมสตรีคและเหรียญ<br>
-            🎨 <strong>ธีมและอวาตาร์ใหม่ใน Shop</strong> — ใช้เหรียญในเกมแลกได้ฟรี ไม่ต้องเติมเงิน<br>
-            📱 <strong>ติดตั้งเป็นแอป (PWA)</strong> — กด Add to Home Screen เปิดเล่นได้ทันทีใน 1 แตะ
+            📱 <strong>เล่นฟรี ไม่มีโฆษณาคั่น</strong> — เปิดผ่านเว็บหรือกด Add to Home Screen เล่นได้ทันที
           </td></tr>
         </table>
         <div style="text-align:center;margin:24px 0 18px;">
           <a href="${PLAY_URL}" style="display:inline-block;padding:14px 28px;border-radius:12px;background:linear-gradient(135deg,#667eea,#764ba2);color:#ffffff;font-size:15px;font-weight:700;text-decoration:none;">
-            เล่น Daily Puzzle วันนี้ →
+            เข้าเล่น Christmas Challenge เลย →
           </a>
         </div>
         <p style="margin:0;font-size:12px;line-height:1.5;color:#94a3b8;text-align:center;">

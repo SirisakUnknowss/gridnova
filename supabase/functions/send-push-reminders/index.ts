@@ -10,12 +10,16 @@ Deno.serve(async (req) => {
   if (configError || !config?.scheduler_token || req.headers.get('x-gridnova-scheduler') !== config.scheduler_token) return new Response('Unauthorized', { status: 401 });
   const { data: tokens, error } = await supabase.rpc('claim_staging_daily_reminders');
   if (error) return Response.json({ error: 'Could not select reminders' }, { status: 500 });
+  const isStreakWarning = new URL(req.url).searchParams.get('kind') === 'streak_warning';
+  const payload = isStreakWarning
+    ? { title: 'Save your GridNova streak!', body: 'Play today’s Daily Puzzle before midnight UTC so your streak stays alive.', url: '/' }
+    : { title: 'GridNova Daily Puzzle', body: 'Today’s puzzle resets soon. Play today’s puzzle before it closes!', url: '/' };
   let sent = 0, failed = 0;
   try { await Promise.all((tokens ?? []).map(async (token: { id: string; token: string; p256dh: string; auth: string; reminder_date: string }) => {
     let status = 0;
     try {
       if (!allowedPushEndpoint(token.token)) throw new Error('Unsupported push endpoint');
-      const body = await encryptPush(token.p256dh, token.auth, JSON.stringify({ title: 'GridNova Daily Puzzle', body: 'Today’s puzzle resets soon. Play today’s puzzle before it closes!', url: '/' }));
+      const body = await encryptPush(token.p256dh, token.auth, JSON.stringify(payload));
       const response = await fetch(token.token, {
         method: 'POST', redirect: 'error', signal: AbortSignal.timeout(10000),
         headers: { Authorization: await vapidAuthorization(token.token, config.vapid_public, config.vapid_private), 'Content-Type': 'application/octet-stream', 'Content-Encoding': 'aes128gcm', TTL: '7200', Urgency: 'normal' }, body,
