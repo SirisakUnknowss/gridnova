@@ -90,6 +90,14 @@ Deno.serve(async (req) => {
     newLevel = xpResult?.[0]?.new_level ?? null;
   }
 
+  if (coinReward > 0 || xpReward > 0) {
+    const today = new Date().toISOString().slice(0, 10);
+    await supabaseAdmin.rpc('recompute_daily_quests', {
+      p_user_id: user.id,
+      p_date: today,
+    });
+  }
+
   return respond(200, {
     success: true,
     rewards: { coins: coinReward, xp: xpReward, leveled_up: leveledUp, new_level: newLevel },

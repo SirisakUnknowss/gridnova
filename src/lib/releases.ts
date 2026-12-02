@@ -14,6 +14,13 @@ export interface ReleaseNote {
 
 export const RELEASES: ReleaseNote[] = [
   {
+    version: '2.3.0', date: '2026-12-02', title: 'Richer Daily Quests',
+    changes: [
+      { icon: 'quests', text: '28 new Daily Quests across Time Attack, Random Mode, Daily Puzzle, Monthly Challenge, coins, XP, and high-score goals.' },
+      { icon: 'sparkle', text: 'Smarter daily quest rotation keeps all 5 quests diverse across modes and avoids repeating yesterday’s picks.' },
+    ],
+  },
+  {
     version: '2.2.7', date: '2026-11-29', title: 'Challenge a Friend',
     changes: [
       { icon: 'trophy', text: 'Finish a Practice, Book, or Random puzzle and challenge a friend to beat your time on the same board.' },

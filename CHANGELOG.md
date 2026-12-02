@@ -1,3 +1,14 @@
+## 2.3.0 — 2026-12-02
+
+### Added
+- ขยายระบบ Daily Quest จาก 19 เป็น 47 เควสต์ (+28 เควสต์ใหม่) ครอบคลุม Time Attack, Random Mode (ชนะ/Win Streak), Daily Puzzle Skill, Monthly Challenge, สะสมเหรียญรายวัน (50/100/200), สะสม XP รายวัน (300/600/1,000), คะแนนต่อเกม/คะแนนรวม และภารกิจเล่นหลายโหมด/หลายระดับ
+- เพิ่มตาราง `user_daily_xp` และคอลัมน์สถิติรายวันใน `random_mode_stats` เพื่อติดตาม XP และ Random Mode รายวันบนเซิร์ฟเวอร์
+- เพิ่มไอคอนสำหรับ trigger เควสต์ใหม่ทั้งหมดในหน้า Quests และจัดฟอร์แมตตัวเลขหลักพัน
+
+### Changed
+- ปรับระบบสุ่ม Daily Quest (`seed_daily_quests`) เป็นแบบกระจายหมวดหมู่ (Category-Balanced) ให้ 5 เควสต์ต่อวันไม่ซ้ำหมวดกัน ลดโอกาสซ้ำเควสต์จากเมื่อวาน และคำนวณ progress อัตโนมัติเมื่อเปิดหน้า Quests
+- อัปเดต Edge Functions `claim-quest-reward` และ `claim-weekly-quest-reward` ให้คำนวณ Daily Quest ใหม่ทันทีหลังรับรางวัล
+
 ## 2.2.7 — 2026-11-29
 
 ### Added
