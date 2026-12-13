@@ -88,6 +88,7 @@ export interface GameInProgress {
   origin?: 'random' | 'book' | 'monthly';
   monthly_ticket?: string;
   heart_consumed?: boolean;
+  heart_run?: import('./run-hearts').HeartRun;
   lives_lost?: number;
   continues_used?: number;
   date?: string;

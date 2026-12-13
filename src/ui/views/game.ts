@@ -22,6 +22,7 @@ export interface GameViewProps {
   origin?: 'random' | 'book' | 'time-attack' | 'monthly';
   monthlyTicket?: string;
   heartConsumed?: boolean;
+  heartRun?: GameInProgress['heart_run'];
   /**
    * Time Attack: the clock counts DOWN to the deadline the server set when it
    * issued the ticket. Timing is measured against issued_at rather than local
@@ -402,6 +403,7 @@ export function mountGameView(root: HTMLElement, props: GameViewProps): { unmoun
       origin: props.origin,
       monthly_ticket: props.monthlyTicket,
       heart_consumed: props.heartConsumed,
+      heart_run: props.heartRun,
       lives_lost: livesLost,
       continues_used: continuesUsed,
       date: props.date,
@@ -717,7 +719,7 @@ export function mountGameView(root: HTMLElement, props: GameViewProps): { unmoun
       hintCountEl.textContent = String(hintsLeft);
       hintBtn.disabled = false;
       hintBtn.title = '';
-    } else if (mode !== 'daily' && !BOOK && paidHintsUsed < 3) {
+    } else if (mode !== 'daily' && !BOOK && !TA && paidHintsUsed < 3) {
       const cost = PAID_HINT_COSTS[paidHintsUsed];
       const coins = useStore.getState().coins ?? 0;
       hintCountEl.innerHTML = `${ic.coin(14)} ${cost}`;
@@ -740,7 +742,7 @@ export function mountGameView(root: HTMLElement, props: GameViewProps): { unmoun
     }
 
     // Daily mode — no coin hints. Book is capped at its 3 by design.
-    if (mode === 'daily' || BOOK) return;
+    if (mode === 'daily' || BOOK || TA) return;
     // All paid hints used
     if (paidHintsUsed >= 3) return;
 
@@ -1098,7 +1100,7 @@ export function mountGameView(root: HTMLElement, props: GameViewProps): { unmoun
 
   rerender();
   syncUndoRedo();
-  if (props.origin === 'monthly') saveProgress();
+  if (mode === 'daily') saveProgress();
   if (!gameWon) gameplayStart();
 
   return {
