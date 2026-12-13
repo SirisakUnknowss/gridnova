@@ -1,3 +1,13 @@
+## 2.3.1 — 2026-12-13
+
+### Changed
+- รับรางวัล Monthly Challenge แล้วกดสวมใส่ได้ทันทีจากการ์ดรางวัล หรือจาก popup หลังรับรางวัล ไม่ต้องตามไปหาใน My Collection อีก
+- การ์ดรางวัลบอกสถานะชัดเจนขึ้น: แถบความคืบหน้า → Claim → Equip → ✓ Equipped โดยจะขึ้น Equipped เมื่อบันทึกสำเร็จเท่านั้น
+- ปรับข้อความในหน้า Challenge rules ให้ตรงกับขั้นตอนใหม่
+
+### Added
+- เพิ่มตาราง `monthly_reward_events` เก็บ funnel ตั้งแต่รับรางวัลจนสวมใส่ (claimed / equip_clicked / equipped / equip_failed / skipped) เพื่อวัดผลการปรับหน้าจอนี้
+
 ## 2.3.0 — 2026-12-02
 
 ### Added
