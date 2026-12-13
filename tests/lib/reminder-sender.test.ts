@@ -2,7 +2,7 @@ import { readFileSync } from 'node:fs';
 import ts from 'typescript';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { allowedPushEndpoint } from '../../supabase/functions/_shared/web-push';
-function handler(project = 'https://xrtgcxofjisqaigaaboy.supabase.co', tokens: object[] = []) {
+function handler(project = 'https://ovonfkjwhckjgqozcsso.supabase.co', tokens: object[] = []) {
   let callback: (req: Request) => Promise<Response> = async () => new Response('Not loaded');
   const rpc = vi.fn(async (name: string) => ({ error: null, data: name === 'staging_automation_config' ? { scheduler_token: 'test-secret', vapid_public: 'public', vapid_private: {} } : name === 'claim_staging_daily_reminders' ? tokens : null }));
   const source = readFileSync('supabase/functions/send-push-reminders/index.ts','utf8').replace(/^import .*;\r?\n/gm,'');

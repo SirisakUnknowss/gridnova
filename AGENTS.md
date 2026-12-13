@@ -46,7 +46,7 @@ other branch deploys nothing.
 | Env | Branch | Web URL | Supabase project |
 |---|---|---|---|
 | Production | `main` | `gridnova.pages.dev` | `sudoku-daily` (`sqjllqilozhxbzvfjhra`) |
-| Staging | `staging` | `staging.gridnova.pages.dev` | `gridnova-staging` (`xrtgcxofjisqaigaaboy`) |
+| Staging | `staging` | `staging.gridnova.pages.dev` | `gridnova-staging` (`ovonfkjwhckjgqozcsso`) |
 
 Staging was separated on 2026-10-06. Both localhost and deployed staging assets were
 verified against the new project. Backend staging deployment uses the account-scoped

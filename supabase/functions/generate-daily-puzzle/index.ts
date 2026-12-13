@@ -187,7 +187,7 @@ Deno.serve(async (req) => {
   if (req.method !== 'POST') return new Response('Method Not Allowed', { status: 405, headers: corsHeaders });
   const serviceKey = Deno.env.get('SUPABASE_SERVICE_ROLE_KEY');
   const projectUrl = Deno.env.get('SUPABASE_URL');
-  const configFunction = projectUrl === 'https://xrtgcxofjisqaigaaboy.supabase.co'
+  const configFunction = projectUrl === 'https://ovonfkjwhckjgqozcsso.supabase.co'
     ? 'staging_automation_config'
     : projectUrl === 'https://sqjllqilozhxbzvfjhra.supabase.co'
       ? 'production_automation_config'

@@ -6,7 +6,7 @@ const env = Object.fromEntries(readFileSync('.env.local', 'utf8').split(/\r?\n/)
   const index = line.indexOf('=');
   return [line.slice(0, index), line.slice(index + 1)];
 }));
-assert.equal(env.VITE_SUPABASE_URL, 'https://xrtgcxofjisqaigaaboy.supabase.co');
+assert.equal(env.VITE_SUPABASE_URL, 'https://ovonfkjwhckjgqozcsso.supabase.co');
 const client = createClient(env.VITE_SUPABASE_URL, env.VITE_SUPABASE_ANON_KEY, { auth: { persistSession: false } });
 const guest = await client.rpc('equip_avatar_frame', { p_frame_id: null });
 assert.ok(guest.error, 'guest frame mutation must be rejected');

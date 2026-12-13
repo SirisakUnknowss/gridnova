@@ -1,4 +1,8 @@
-# Isolated staging — 2026-10-06
+# Current staging project
+
+Use `ovonfkjwhckjgqozcsso` for the staging web build, Google OAuth callback, and backend checks. Verify schema and functions independently. The October configuration below is historical.
+
+## Historical isolated staging — 2026-10-06
 
 - Project: `gridnova-staging` (`xrtgcxofjisqaigaaboy`), organization `axwseulkkgnkgilijjlq`.
 - Connector account: `Unknowss` / `link_6ac4a45fc4bc8191805d49118d608bc1` currently resolves to the new GridNova account. Verify by listing projects before every backend operation; connector labels alone are not reliable.

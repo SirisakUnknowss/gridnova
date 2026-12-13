@@ -2,7 +2,7 @@
 
 ## วิธีดูตัวเลข
 
-เปิด Supabase SQL Editor ของ **gridnova-staging** (xrtgcxofjisqaigaaboy) และรัน [guest-activation.sql](./guest-activation.sql) ทั้งไฟล์ด้วยบัญชีผู้ดูแล ผลลัพธ์ 30 วันล่าสุด แยกวัน UTC ตาม visitor_sessions ตัวเลข staging มีผู้ทดสอบปะปน ห้ามใช้วัดผลผู้เล่นจริง
+เปิด Supabase SQL Editor ของ **gridnova-staging** (ovonfkjwhckjgqozcsso) และรัน [guest-activation.sql](./guest-activation.sql) ทั้งไฟล์ด้วยบัญชีผู้ดูแล ผลลัพธ์ 30 วันล่าสุด แยกวัน UTC ตาม visitor_sessions ตัวเลข staging มีผู้ทดสอบปะปน ห้ามใช้วัดผลผู้เล่นจริง
 
 หนึ่งหน่วยคือ session_id เดิมใน localStorage ต่อวัน UTC การรีเฟรชหรือเปิดหลายแท็บด้วย storage เดียวกันยังนับครั้งเดียว ข้ามเที่ยงคืน UTC ขึ้นวันใหม่ ไม่โยงการสมัครข้ามวันหรือข้ามอุปกรณ์ การล้างข้อมูลเบราว์เซอร์เปลี่ยน session ได้
 

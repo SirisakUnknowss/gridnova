@@ -5,7 +5,7 @@ const env = Object.fromEntries(readFileSync('.env.local', 'utf8').split(/\r?\n/)
   const i = line.indexOf('=');
   return [line.slice(0, i), line.slice(i + 1)];
 }));
-if (env.VITE_SUPABASE_URL !== 'https://xrtgcxofjisqaigaaboy.supabase.co') throw new Error('Staging project required');
+if (env.VITE_SUPABASE_URL !== 'https://ovonfkjwhckjgqozcsso.supabase.co') throw new Error('Staging project required');
 const client = createClient(env.VITE_SUPABASE_URL, env.VITE_SUPABASE_ANON_KEY, { auth: { persistSession: false } });
 const command = process.argv[2];
 if (command === 'signup') {
