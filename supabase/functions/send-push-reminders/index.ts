@@ -1,7 +1,7 @@
 import 'jsr:@supabase/functions-js/edge-runtime.d.ts';
 import { createClient } from 'jsr:@supabase/supabase-js@2';
 import { allowedPushEndpoint, encryptPush, vapidAuthorization } from '../_shared/web-push.ts';
-const projectUrl = 'https://xrtgcxofjisqaigaaboy.supabase.co';
+const projectUrl = 'https://ovonfkjwhckjgqozcsso.supabase.co';
 Deno.serve(async (req) => {
   if (req.method !== 'POST') return new Response('Method not allowed', { status: 405 });
   if (Deno.env.get('SUPABASE_URL') !== projectUrl) return new Response('Staging only', { status: 403 });

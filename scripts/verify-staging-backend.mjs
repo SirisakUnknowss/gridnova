@@ -1,4 +1,4 @@
-const project = 'xrtgcxofjisqaigaaboy';
+const project = 'ovonfkjwhckjgqozcsso';
 if (process.env.VITE_SUPABASE_URL !== `https://${project}.supabase.co`) {
   throw new Error('Staging must use its isolated Supabase project. Check staging environment secrets.');
 }

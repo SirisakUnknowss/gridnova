@@ -1,7 +1,7 @@
 import { readFileSync } from 'node:fs';
 import { createClient } from '@supabase/supabase-js';
 const env = Object.fromEntries(readFileSync('.env.local', 'utf8').split(/\r?\n/).filter(line => line.includes('=')).map(line => { const split = line.indexOf('='); return [line.slice(0, split), line.slice(split + 1)]; }));
-if (env.VITE_SUPABASE_URL !== 'https://xrtgcxofjisqaigaaboy.supabase.co') throw Error('Isolated staging required');
+if (env.VITE_SUPABASE_URL !== 'https://ovonfkjwhckjgqozcsso.supabase.co') throw Error('Isolated staging required');
 const client = createClient(env.VITE_SUPABASE_URL, env.VITE_SUPABASE_ANON_KEY, { auth: { persistSession: false, autoRefreshToken: false } });
 const login = await client.auth.signInWithPassword({ email: env.STAGING_TEST_EMAIL, password: env.STAGING_TEST_PASSWORD });
 if (login.error) throw Error('Staging test login failed');
