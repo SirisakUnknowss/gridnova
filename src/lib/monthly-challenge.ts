@@ -47,3 +47,12 @@ export async function claimMonthlyReward(id: string): Promise<void> {
   const { error } = await supabase.rpc('claim_monthly_reward', { p_item: id });
   if (error) throw error;
 }
+
+export type MonthlyRewardEvent = 'monthly_reward_claimed' | 'monthly_reward_equip_clicked' | 'monthly_reward_equipped' | 'monthly_reward_equip_failed' | 'monthly_reward_skipped';
+export async function logMonthlyRewardEvent(event: MonthlyRewardEvent, payload: { collection: string; item_id: string; source?: string; error_code?: string }): Promise<void> {
+  try {
+    const { data } = await supabase.auth.getUser();
+    if (!data.user || data.user.is_anonymous) return;
+    await supabase.from('monthly_reward_events').insert({ user_id: data.user.id, event, ...payload });
+  } catch { /* best effort — never blocks claiming or equipping */ }
+}
