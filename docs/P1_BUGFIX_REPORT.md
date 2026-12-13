@@ -71,12 +71,12 @@
 - PASS GitHub staging จาก 8a497db เป็น baaeb72 ตรวจ tree SHA ตรงกับไฟล์ที่ทดสอบ
 - PASS Supabase xrtgcxofjisqaigaaboy ติดตั้ง run_hearts และทดสอบซ้ำหลังติดตั้ง
 - PASS [GitHub CI](https://github.com/SirisakUnknowss/gridnova/actions/runs/49084123974) ผ่าน lint, typecheck, test และ build
-- FAIL [Deploy Web](https://github.com/SirisakUnknowss/gridnova/actions/runs/49084123951) หยุดที่ Verify isolated staging backend ค่า VITE_SUPABASE_URL ไม่ตรงกับ https://xrtgcxofjisqaigaaboy.supabase.co จึงข้าม build และ Cloudflare upload ไม่สามารถดูหรือแก้ Environment secrets จาก session นี้ได้ ไม่ปิดการตรวจแยกฐานข้อมูล
+- PASS [Deploy Web](https://github.com/SirisakUnknowss/gridnova/actions/runs/49084123951/job/151006903379) หลังแก้ VITE_SUPABASE_URL และ VITE_SUPABASE_ANON_KEY เฉพาะ staging ผ่าน Verify isolated staging backend, Build และ Cloudflare Pages ตรวจหน้า staging หลัง deploy แล้วพบหน้า Admin login
 - BLOCKED [เว็บ staging](https://staging.gridnova.pages.dev/) ต้องเข้าสู่ระบบผู้ดูแลเพื่อทดสอบเกม
 
 ## 10. Production Readiness
 
-**HOLD** ต้องแก้ VITE_SUPABASE_URL และตรวจ VITE_SUPABASE_ANON_KEY ใน GitHub Environment staging แล้วรัน Deploy Web ซ้ำให้สำเร็จก่อน รอทดสอบบนเว็บ staging ด้วย Guest และ Member รวมถึงรีเฟรชระหว่าง Daily, ตัดเครือข่ายระหว่างเริ่มเกม, ตรวจยอดและส่งคะแนน Time Attack หลังใช้ 3 hints ควรติดตั้ง migration ก่อนปล่อย client เมื่อได้รับอนุมัติ production
+**HOLD** รอทดสอบบนเว็บ staging ด้วย Guest และ Member รวมถึงรีเฟรชระหว่าง Daily, ตัดเครือข่ายระหว่างเริ่มเกม, ตรวจยอดและส่งคะแนน Time Attack หลังใช้ 3 hints ควรติดตั้ง migration ก่อนปล่อย client เมื่อได้รับอนุมัติ production
 
 ## Backlog แยกจาก P1
 
