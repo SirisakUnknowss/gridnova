@@ -1483,7 +1483,7 @@ async function boot() {
   void (async () => {
     const u = useStore.getState().user;
     const isGuest = !u || !!u.is_anonymous;
-    await trackVisit(isGuest, isGuest ? undefined : u?.id);
+    await trackVisit();
     await heartbeat(isGuest, isGuest ? undefined : u?.id);
     await refreshVisitorStats();
   })();
@@ -1498,7 +1498,7 @@ async function boot() {
     if (today !== lastVisitDate) {
       lastVisitDate = today;
       if (guestPlayer()) milestone('visit');
-      await trackVisit(isGuest, isGuest ? undefined : u?.id);
+      await trackVisit();
     }
     await heartbeat(isGuest, isGuest ? undefined : u?.id);
     await refreshVisitorStats();

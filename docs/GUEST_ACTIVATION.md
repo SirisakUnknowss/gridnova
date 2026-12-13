@@ -23,4 +23,6 @@
 - เกณฑ์ 3 ครั้งใช้ handleNumber เดิม รวมการลงเลขผิด ไม่นับจดโน้ต Hint ลบ Undo หรือ Redo การเปิดเมนู ออก และรีเฟรชไม่ถือว่าจบ
 - migrate_guest_scores ย้ายประวัติเกมที่จบและบันทึกสำเร็จของ session นี้เมื่อเข้าสู่ระบบ ไม่มีการรับประกันการย้ายเหรียญ XP เซฟค้าง หรือผลแพ้
 - Analytics ส่งแบบ best effort หาก offline อาจขาดบางขั้น ฐานข้อมูลใช้คีย์วัน/session/step กันซ้ำโดยไม่รบกวน session_views ของ admin
-- ต้องติดตั้ง migration 20261213120000_guest_activation.sql ก่อน frontend ใช้เฉพาะ staging ในรอบนี้
+- ต้องติดตั้ง migration 20261213120000_guest_activation.sql และ 20261213120100_activation_visit.sql ก่อน frontend ใช้เฉพาะ staging ในรอบนี้
+
+เดิม staging ปฏิเสธ upsert ของ visitor_sessions จึงไม่มีแถวให้เทียบย้อนหลัง RPC ใหม่บันทึกเฉพาะแถวแรกของวันและใช้ตัวตนจากระบบล็อกอิน ไม่ให้ browser อ่านหรือแก้ตารางโดยตรง
