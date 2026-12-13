@@ -87,6 +87,8 @@ export interface GameInProgress {
   mode: 'daily' | 'practice';
   origin?: 'random' | 'book' | 'monthly';
   monthly_ticket?: string;
+  play_now?: boolean;
+  placements?: number;
   heart_consumed?: boolean;
   heart_run?: import('./run-hearts').HeartRun;
   lives_lost?: number;

@@ -6951,3 +6951,21 @@ button:focus-visible { outline: 2px solid var(--brand-primary); outline-offset: 
 .inbox-row-snippet { font-size: 13px; color: var(--app-text-secondary); line-height: 1.4; }
 .inbox-row-date { font-size: 12px; color: var(--app-text-secondary); }
 .inbox-row-chevron { color: var(--app-text-secondary); flex: none; }
+
+.view--home .quick-play {
+  padding: 12px 16px;
+  gap: 6px;
+  text-align: center;
+}
+.view--home #quick-play {
+  width: 100%;
+  min-height: 52px;
+  font-size: 19px;
+  font-weight: 700;
+  background: var(--app-card);
+  color: var(--app-text);
+}
+.view--home .quick-play .daily-entry-note {
+  margin: 0;
+  color: var(--on-brand);
+}

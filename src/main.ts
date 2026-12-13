@@ -1,3 +1,4 @@
+import { hasStarted, milestone, newGuest, savedPractice } from './lib/first-play';
 import { chargeRun, finishStart, retryHearts, settleRun, type HeartRun } from './lib/run-hearts';
 import { TIME_ATTACK_TIERS } from './engine/scoring';
 import { isComplete } from './engine/validator';
@@ -44,7 +45,7 @@ import type { WinCardData } from './lib/share';
 import { mountSplash } from './ui/views/splash';
 import { showAuthModal } from './ui/views/auth-modal';
 import { mountLeaderboardView } from './ui/views/leaderboard';
-import { hasCompletedOnboarding, showOnboarding } from './ui/views/onboarding';
+import { hasCompletedOnboarding, markOnboarded, showOnboarding } from './ui/views/onboarding';
 import { mountQuestsView, getQuestsSummary } from './ui/views/quests';
 import { mountProfileView } from './ui/views/profile';
 import { mountAchievementsView } from './ui/views/achievements';
@@ -182,6 +183,7 @@ window.addEventListener('online', () => {
 });
 
 async function handlePostLoginSync(fromGuest = false): Promise<number> {
+  if (useStore.getState().user && !useStore.getState().user?.is_anonymous) milestone('signup');
   const migrated = await migrateGuestScores();
   const pendingRef = localStorage.getItem('gridnova_ref');
   if (pendingRef) {
@@ -274,30 +276,50 @@ async function playDailyResume(saved: GameInProgress) {
   currentUnmount = view.unmount;
 }
 
+let offerFirstGame = false;
+let resumePractice = false;
+
+function guestPlayer() {
+  const user = useStore.getState().user;
+  return ACCOUNTS_ENABLED && (!user || !!user.is_anonymous);
+}
+
 function playPracticeResume(saved: GameInProgress) {
-  const level = saved.level as Difficulty;
-  const stage = saved.stage ?? 1;
-  const seed = `practice:${level}:${stage}`;
-  const puzzleData = generatePuzzle({ difficulty: level, seed });
-  clearView('game_practice');
-  const view = mountGameView(root, {
-    mode: 'practice',
-    difficulty: level,
-    puzzle: puzzleData.puzzle,
-    solution: puzzleData.solution,
-    stage,
-    resume: saved,
-    onWin: (result) => handleWin(result, undefined, 'practice'),
-    onExit: showPractice,
-    onNewGame: () => void playPractice(level),
-  });
-  currentUnmount = view.unmount;
+  mountPractice(saved.level as Difficulty, saved.stage ?? 1, saved, !!saved.play_now && guestPlayer());
+}
+
+async function quickPlay() {
+  const sameAccount = accountScope();
+  const screen = root.firstElementChild;
+  const fresh = offerFirstGame && !hasStarted();
+  if (fresh) milestone('click');
+  try {
+    const games = await listGames();
+    if (!sameAccount() || !guestPlayer() || root.firstElementChild !== screen) return;
+    const saved = savedPractice(games);
+    if (saved) { playPracticeResume(saved); return; }
+    if (!fresh || games.length || hasStarted()) {
+      offerFirstGame = false;
+      resumePractice = false;
+      showHome();
+      return;
+    }
+    mountPractice('easy', randomStage(), undefined, true);
+  } catch (err) {
+    captureError(err, { phase: 'quickPlay' });
+    if (!root.querySelector('#quick-play')) showHome();
+    toast('Could not open your puzzle. Please try again.');
+  }
 }
 
 function showHome() {
   clearView('home');
+  const quick = guestPlayer() && (resumePractice ? 'resume' : offerFirstGame && !hasStarted() ? 'new' : undefined);
+  if (quick === 'new') milestone('eligible');
   let closeWelcome: (() => void) | null = null;
   const view = mountHomeView(root, {
+    quickPlay: quick || undefined,
+    onQuickPlay: quickPlay,
     onEnterPlayMode: showPlayMode,
     onOpenPractice: showPractice,
     onOpenQuests: showQuests,
@@ -305,7 +327,7 @@ function showHome() {
     onMonthlyReady: today => {
       const collection = currentMonthly(today);
       const account = useStore.getState().user?.id ?? 'guest';
-      if (!monthlyWelcomeReady || !collection || closeWelcome || monthlyWelcomeSeen(account, collection.month)) return;
+      if (quick || !monthlyWelcomeReady || !collection || closeWelcome || monthlyWelcomeSeen(account, collection.month)) return;
       if (document.querySelector('dialog[open], .modal-bg.active')) return;
       closeWelcome = showMonthlyWelcome(collection, account, showMonthlyChallenge, () => { closeWelcome = null; });
     },
@@ -858,23 +880,43 @@ async function playPractice(level: Difficulty) {
     await deleteGame(g.game_id);
   }
 
-  // For MVP, use a random seed; later use stage system
-  const stage = Math.floor(Math.random() * 100) + 1;
+  mountPractice(level, randomStage());
+}
+
+function randomStage() {
+  return Math.floor(Math.random() * 100) + 1;
+}
+
+function mountPractice(level: Difficulty, stage: number, resume?: GameInProgress, playNow = false) {
   const seed = `practice:${level}:${stage}`;
   const puzzleData = generatePuzzle({ difficulty: level, seed });
-
   clearView('game_practice');
+  let ended = false;
   const view = mountGameView(root, {
     mode: 'practice',
     difficulty: level,
     puzzle: puzzleData.puzzle,
     solution: puzzleData.solution,
-    stage,
-    onWin: (result) => void handleWin(result, undefined, 'practice', { challengeSeed: seed }),
-    onExit: showPractice,
+    stage, resume, playNow,
+    onGuestSignup: () => showAuthModal({
+      mode: 'signup',
+      onSuccess: async () => { await handlePostLoginSync(true); showHome(); },
+      onCancel: () => {},
+    }),
+    onWin: result => {
+      ended = true;
+      resumePractice = false;
+      void handleWin(result, undefined, 'practice', { challengeSeed: seed, playNow });
+    },
+    onLose: () => { ended = true; resumePractice = false; },
+    onExit: () => {
+      resumePractice = !ended;
+      if (playNow) showHome(); else showPractice();
+    },
     onNewGame: () => void playPractice(level),
   });
   currentUnmount = view.unmount;
+  resumePractice = false;
 }
 
 async function playBook(level: Difficulty) {
@@ -993,7 +1035,7 @@ async function handleWin(
   result: GameResult,
   date?: string,
   modeOverride?: WinCardData['mode'],
-  extra?: { challengeSeed?: string; challengeOutcome?: string },
+  extra?: { playNow?: boolean; challengeSeed?: string; challengeOutcome?: string },
 ) {
   const scoreInput = {
     difficulty: result.difficulty,
@@ -1095,7 +1137,8 @@ async function handleWin(
     xpEarned: xp,
     isGuest,
     challengeOutcome: extra?.challengeOutcome,
-    onContinue: showHome,
+    playNow: isGuest && extra?.playNow,
+    onContinue: isGuest && extra?.playNow ? () => void playPractice('easy') : showHome,
     onChallengeFriend: !IS_CRAZYGAMES && extra?.challengeSeed
       ? () => void shareFriendChallenge(extra.challengeSeed!, result)
       : undefined,
@@ -1421,6 +1464,15 @@ async function boot() {
     useStore.setState({ profile: { display_name: guest.name }, inventory: [], equipped: { theme_id: null, background_id: null, board_color_id: null, avatar: { emoji: guest.emoji } } });
   }
 
+  if (guestPlayer()) {
+    try {
+      const games = await listGames();
+      resumePractice = !!savedPractice(games);
+      offerFirstGame = await newGuest(games);
+    } catch { /* If storage is unavailable, never replace a potentially saved puzzle. */ }
+    if (guestPlayer()) milestone('visit');
+  }
+
   // Wait for splash min duration, then unmount with exit animation
   await minSplashDuration;
   await splash.unmount();
@@ -1445,6 +1497,7 @@ async function boot() {
     const today = new Date().toISOString().slice(0, 10);
     if (today !== lastVisitDate) {
       lastVisitDate = today;
+      if (guestPlayer()) milestone('visit');
       await trackVisit(isGuest, isGuest ? undefined : u?.id);
     }
     await heartbeat(isGuest, isGuest ? undefined : u?.id);
@@ -1488,6 +1541,10 @@ async function boot() {
       },
     });
   } else {
+    if (guestPlayer() && (offerFirstGame || resumePractice)) {
+      markOnboarded();
+      return;
+    }
     if (!hasCompletedOnboarding()) {
       showOnboarding({ onFinish: () => { /* user is on home; quest list will pick up name on next render */ showHome(); } });
     } else if (shouldAutoShowWhatsNew()) {

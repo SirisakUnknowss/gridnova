@@ -14,6 +14,7 @@ export interface WinModalProps {
   xpEarned: number;
   isPersonalBest?: boolean;
   isGuest?: boolean;
+  playNow?: boolean;
   challengeOutcome?: string;
   onContinue: () => void;
   onShare?: () => void;
@@ -138,8 +139,8 @@ export function showWinModal(props: WinModalProps): void {
 
       ${isGuest && props.onSignUp ? `
         <div class="win-guest-prompt">
-          <p>Save your streak & see leaderboard ranks</p>
-          <button class="btn btn--accent" id="win-signup">Create free account</button>
+          <p>${props.playNow ? 'Sign in on this device to import your completed game history.' : 'Save your streak & see leaderboard ranks'}</p>
+          <button class="btn btn--accent" id="win-signup">${props.playNow ? 'Sign up to save your progress' : 'Create free account'}</button>
         </div>
       ` : ''}
 
@@ -151,7 +152,7 @@ export function showWinModal(props: WinModalProps): void {
 
       <div class="modal-buttons">
         ${props.onShare ? `<button class="btn btn--secondary" id="win-share">Share</button>` : ''}
-        <button class="btn${isGuest ? ' btn--secondary' : ''}" id="win-continue">${isGuest ? 'Continue as Guest' : 'Continue'}</button>
+        <button class="btn${isGuest ? ' btn--secondary' : ''}" id="win-continue">${props.playNow ? 'Play Again' : isGuest ? 'Continue as Guest' : 'Continue'}</button>
       </div>
     </div>
   `;

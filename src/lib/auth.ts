@@ -26,6 +26,7 @@ export async function signUp(email: string, password: string): Promise<AuthResul
   const redirectTo = `${window.location.origin}${import.meta.env.BASE_URL}`;
   const { data, error } = await supabase.auth.signUp({ email, password, options: { emailRedirectTo: redirectTo } });
   if (error || !data.user) return { ok: false, error: error?.message };
+  if (!data.session) return { ok: false, error: 'Check your email to confirm your account, then sign in on this device.' };
   return { ok: true, user: data.user };
 }
 

@@ -24,6 +24,8 @@ import { showCoffeeModal } from './coffee';
 import { heartsPillHTML, wireHeartsPill, refreshHearts } from '../components/hearts';
 
 export interface HomeViewProps {
+  quickPlay?: 'new' | 'resume';
+  onQuickPlay?: () => Promise<void>;
   onEnterPlayMode: () => void;
   onOpenPractice: () => void;
   onOpenQuests: () => void;
@@ -57,7 +59,7 @@ function fmtCount(n: number): string {
   return String(n);
 }
 
-export function homeViewHTML(): string {
+export function homeViewHTML(quickPlay?: HomeViewProps['quickPlay']): string {
   const state = useStore.getState();
   const visitorStats = useVisitorStore.getState();
   const isAnonymous = !!state.user?.is_anonymous;
@@ -105,8 +107,12 @@ export function homeViewHTML(): string {
         </div>
       </div>
 
-      <!-- Guest save banner -->
-      ${isGuest && ACCOUNTS_ENABLED ? `
+      ${isGuest && quickPlay ? `
+        <div class="playmode-card-v2 quick-play">
+          <button type="button" class="btn playmode-card-v2-btn" id="quick-play">${quickPlay === 'new' ? 'Play Now' : 'Continue Practice'}</button>
+          <div class="daily-entry-note">${quickPlay === 'new' ? 'Easy Sudoku · No hearts needed' : 'Resume your saved puzzle'}</div>
+        </div>
+      ` : isGuest && ACCOUNTS_ENABLED ? `
         <div class="home-save-banner" id="save-banner">
           <span>Playing as a guest — save so you don't lose progress.</span>
           <button class="btn btn--primary btn--small" id="save-progress">Save progress</button>
@@ -224,7 +230,14 @@ export function mountHomeView(root: HTMLElement, props: HomeViewProps): { unmoun
   let checkingMonth = false;
   const state = useStore.getState();
   const today = todayUtc();
-  root.innerHTML = homeViewHTML();
+  root.innerHTML = homeViewHTML(props.quickPlay);
+  const quick = root.querySelector<HTMLButtonElement>('#quick-play');
+  quick?.addEventListener('click', async () => {
+    if (quick.disabled || !sameAccount() || !alive) return;
+    quick.disabled = true;
+    try { await props.onQuickPlay?.(); }
+    finally { if (alive) quick.disabled = false; }
+  });
   const monthlyEntry = root.querySelector<HTMLButtonElement>('#open-monthly')!;
   const notifyMonth = () => {
     if (!alive || !sameAccount()) return;
