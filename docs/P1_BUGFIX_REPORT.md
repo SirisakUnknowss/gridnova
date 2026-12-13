@@ -45,7 +45,7 @@
 | Time Attack | PASS | จำลอง offline, timeout แล้วตอบช้า, puzzle ผิดรูปแบบ ขัดกันหรือแก้ไม่ได้, กดซ้ำ, mount ล้มเหลว, เริ่มใหม่ ชนะ แพ้ ออก และส่งคะแนนผ่าน callback |
 | คำขอซ้ำและสลับลำดับ | PASS | จำลอง reconnect และทดสอบ SQL ด้วย ticket บน staging ทั้ง cancel ซ้ำและ cancel ก่อน start |
 | Hint และเหรียญ | PASS | ทดสอบตัวจัดการปุ่มลัด 5 ครั้ง ใช้ได้ 3 ครั้ง ไม่เปิด popup และไม่เรียก spendCoins ตรวจสถานะปุ่ม Daily, Book และ Practice ซึ่ง Random ใช้ร่วมกัน |
-| Browser E2E | BLOCKED | ถึงหน้า Admin access only ไม่มี session จึงยังไม่ได้รีเฟรช IndexedDB ในเบราว์เซอร์ เล่นจนชนะ หรือยืนยันยอด wallet และอันดับจริงผ่าน UI |
+| Browser E2E | PASS บางส่วน | ผลจริงดูข้อ 9 เครือข่ายล้มเหลวทดสอบแบบจำลอง |
 
 ## 6. Regression Test Results
 
@@ -72,13 +72,28 @@
 - PASS Supabase xrtgcxofjisqaigaaboy ติดตั้ง run_hearts และทดสอบซ้ำหลังติดตั้ง
 - PASS [GitHub CI](https://github.com/SirisakUnknowss/gridnova/actions/runs/49084123974) ผ่าน lint, typecheck, test และ build
 - PASS [Deploy Web](https://github.com/SirisakUnknowss/gridnova/actions/runs/49084123951/job/151006903379) หลังแก้ VITE_SUPABASE_URL และ VITE_SUPABASE_ANON_KEY เฉพาะ staging ผ่าน Verify isolated staging backend, Build และ Cloudflare Pages ตรวจหน้า staging หลัง deploy แล้วพบหน้า Admin login
-- BLOCKED [เว็บ staging](https://staging.gridnova.pages.dev/) ต้องเข้าสู่ระบบผู้ดูแลเพื่อทดสอบเกม
+- เข้า [เว็บ staging](https://staging.gridnova.pages.dev/) ผ่านหน้า Admin สำเร็จ
+
+### บัญชีสำหรับทดสอบ staging เท่านั้น
+
+- Login qa-p1@staging.gridnova.pages.dev · Username staging_qa_p1 · Display name Staging QA P1
+- บัญชีผู้เล่นสำหรับ QA เท่านั้น ไม่ใช่บัญชี Admin อีเมลนี้เป็นชื่อทดสอบ ไม่มี inbox ยืนยันบัญชีเฉพาะรายใน Supabase staging หลังหน้า signup แจ้งข้อผิดพลาด ไม่เก็บรหัสผ่านใน Git
+
+### ผลทดสอบจริง 13 ธันวาคม 2569
+
+- Guest Daily ผ่าน หัวใจ 5 → 4 ออกแล้ว refresh ช่อง E1 ยังเป็น 2 หลัง Resume สองครั้งยังเหลือ 4 เมื่อชนะคืนเป็น 5 ได้ 5,652 คะแนนใน 01:14
+- Member Rush ใช้ Hint 3 ครั้ง ปุ่มปิด กด H ไม่เปิด popup ชนะ 01:07 ได้ 2,803 คะแนนบนจอ ไม่เข้าตาราง เวลา 67 วินาทีต่ำกว่า MIN_TIME 100 ของ Medium ยังไม่ยืนยันรหัสปฏิเสธ
+- Member Sprint ผ่าน 01:05 ใช้ 3 Hint ผิด 0 ได้ 889 คะแนน อันดับ 2/2 ใน Leaderboard ตรงกับฐานข้อมูล ได้ 2 เหรียญและหน้าจอแสดง 50 XP
+- ทั้งสองรอบมี consume 5 → 4 และ refund 4 → 5 อย่างละหนึ่งครั้งต่อรอบ เหรียญ 100 → 102 ไม่มีรายการซื้อ Hint
 
 ## 10. Production Readiness
 
-**HOLD** รอทดสอบบนเว็บ staging ด้วย Guest และ Member รวมถึงรีเฟรชระหว่าง Daily, ตัดเครือข่ายระหว่างเริ่มเกม, ตรวจยอดและส่งคะแนน Time Attack หลังใช้ 3 hints ควรติดตั้ง migration ก่อนปล่อย client เมื่อได้รับอนุมัติ production
+**HOLD** รอทดสอบ Member Daily Resume และเครือข่ายหลุดระหว่างเริ่มเกมบนเว็บจริง ก่อน release ต้องติดตั้ง migration ในระบบปลายทางเมื่อได้รับอนุมัติ
 
 ## Backlog แยกจาก P1
+
+- ตรวจ Guest Level Up แจ้ง +150 แต่ยอด 100 → 256 ตรงกับรางวัล Daily +156 อย่างเดียว
+- ตรวจการแจ้งเมื่อส่งคะแนนไม่สำเร็จ และ signup แสดง Something went wrong แม้สร้างบัญชีรอยืนยันแล้ว
 
 - ลด ESLint warnings เดิม 54 รายการ
 - กำหนดอายุการเก็บประวัติ run_hearts และแยกประเภทเหตุการณ์ Monthly ในการติดตามหัวใจ
