@@ -2,8 +2,9 @@ import { ic } from '@ui/icons';
 import infoIcon from '@images/space/replacements/information.webp';
 import { useStore, accountScope } from '@state/store';
 import { todayUtc } from '@lib/format';
-import { monthCells, monthlyDayState, rewardState, getMonthlyStatus, claimMonthlyReward, type MonthlyStatus } from '@lib/monthly-challenge';
-import { activeMonthlyCollection } from '@lib/monthly-catalog';
+import { monthCells, monthlyDayState, rewardState, getMonthlyStatus, claimMonthlyReward, logMonthlyRewardEvent, type MonthlyStatus } from '@lib/monthly-challenge';
+import { activeMonthlyCollection, type MonthlyReward } from '@lib/monthly-catalog';
+import { equipReward, rewardEquipped } from '@lib/equip-reward';
 import { currentMonthly } from '@lib/monthly-discovery';
 import { MONTHLY_ART, monthlyThemePreview } from '../components/monthly-art';
 import { bottomNavHTML, wireBottomNav, type BottomNavCallbacks } from '../components/bottom-nav';
@@ -42,7 +43,15 @@ export function mountMonthlyChallengeView(root: HTMLElement, props: { onBack: ()
       <div class="monthly-rewards-heading"><h2>Monthly Rewards</h2><span>${collection.title} Collection</span></div>
       <div class="monthly-rewards">${collection.rewards.map(reward => {
         const state = rewardState(reward.days,count,status.claimed.includes(reward.id));
-        return `<article class="monthly-reward monthly-surface"><strong class="monthly-milestone">${reward.days} DAYS</strong><div class="monthly-reward-preview">${reward.type === 'Theme' ? monthlyThemePreview(reward.id) : `<img src="${MONTHLY_ART[reward.art]}" alt="${reward.name}" loading="lazy">`}</div><small>${reward.type.toUpperCase()}</small><h3>${reward.name}</h3>${state === 'locked' ? `<div class="monthly-reward-progress"><progress max="${reward.days}" value="${count}" aria-label="${reward.name} progress"></progress><span>${count} / ${reward.days}</span></div>` : `<button class="monthly-claim" data-claim="${reward.id}" ${state === 'claimed' || busy || loading || failed ? 'disabled' : ''}>${state === 'claimed' ? '✓ Claimed' : 'Claim'}</button>`}</article>`;
+        const equipped = state === 'claimed' && rewardEquipped(reward);
+        const action = state === 'locked'
+          ? `<div class="monthly-reward-progress"><progress max="${reward.days}" value="${count}" aria-label="${reward.name} progress"></progress><span>${count} / ${reward.days}</span></div>`
+          : equipped
+            ? `<span class="monthly-claim monthly-claim--equipped">✓ Equipped</span>`
+            : state === 'claimed'
+              ? `<button class="monthly-claim monthly-claim--equip" data-equip="${reward.id}" ${busy || loading || failed ? 'disabled' : ''}>Equip</button>`
+              : `<button class="monthly-claim" data-claim="${reward.id}" ${busy || loading || failed ? 'disabled' : ''}>Claim</button>`;
+        return `<article class="monthly-reward monthly-surface"><strong class="monthly-milestone">${reward.days} DAYS</strong><div class="monthly-reward-preview">${rewardPreview(reward)}</div><small>${reward.type.toUpperCase()}</small><h3>${reward.name}</h3>${action}</article>`;
       }).join('')}</div><p class="monthly-footer">Days don’t need to be consecutive. Claim rewards before this month ends.</p><button class="btn btn--secondary" id="monthly-collection">My Collection</button><p class="monthly-footer">${before ? `Starts ${collection.monthName} 1, ${collection.month.slice(0,4)} · ` : ''}Puzzle dates reset at 00:00 UTC.</p>
     </section>${bottomNavHTML('home')}`;
     wireBottomNav(root,props.nav,'home');
@@ -52,7 +61,7 @@ export function mountMonthlyChallengeView(root: HTMLElement, props: { onBack: ()
     root.querySelector('#monthly-help')?.addEventListener('click',() => {
       const dialog = document.createElement('dialog');
       dialog.className = 'monthly-help';
-      dialog.innerHTML = `<h2>Monthly Challenge</h2><p>Monthly puzzles and progress are separate from Daily Puzzle. Complete one puzzle for each date in ${collection.monthName}. Missed dates stay playable until ${collection.monthName} ${collection.days} (UTC). Future dates unlock at 00:00 UTC.</p><p>Earn 100 Coins once per date. Collect cosmetics at ${collection.rewards.map(reward => reward.days).join(", ")} completed dates. Days don’t need to be consecutive. Claim your cosmetics before this month ends and equip them in My Collection. This collection closes at the end of the month; previous and future collections cannot be opened.</p><form method="dialog"><button class="btn btn--primary">Got it</button></form>`;
+      dialog.innerHTML = `<h2>Monthly Challenge</h2><p>Monthly puzzles and progress are separate from Daily Puzzle. Complete one puzzle for each date in ${collection.monthName}. Missed dates stay playable until ${collection.monthName} ${collection.days} (UTC). Future dates unlock at 00:00 UTC.</p><p>Earn 100 Coins once per date. Collect cosmetics at ${collection.rewards.map(reward => reward.days).join(", ")} completed dates. Days don’t need to be consecutive. Claim your cosmetics before this month ends, then equip them right from the reward card or in My Collection. This collection closes at the end of the month; previous and future collections cannot be opened.</p><form method="dialog"><button class="btn btn--primary">Got it</button></form>`;
       document.body.append(dialog); dialog.addEventListener('close',() => dialog.remove()); dialog.showModal();
     });
     root.querySelectorAll<HTMLButtonElement>('[data-date]').forEach(button => button.addEventListener('click',() => { selected = button.dataset.date!; render(); }));
@@ -65,16 +74,70 @@ export function mountMonthlyChallengeView(root: HTMLElement, props: { onBack: ()
     });
     root.querySelectorAll<HTMLButtonElement>('[data-claim]').forEach(button => button.addEventListener('click',async () => {
       if (busy) return;
+      const reward = collection.rewards.find(candidate => candidate.id === button.dataset.claim);
+      if (!reward) return;
       busy = true; render();
       try {
-        await claimMonthlyReward(button.dataset.claim!);
+        await claimMonthlyReward(reward.id);
         if (!currentAccount()) return;
-        useStore.getState().addToInventory(button.dataset.claim!);
-        props.onToast('Reward added to My Collection');
+        useStore.getState().addToInventory(reward.id);
+        void logMonthlyRewardEvent('monthly_reward_claimed',{ collection: collection.month, item_id: reward.id });
         await load();
+        if (!alive || !currentAccount()) return;
+        openClaimedDialog(reward);
       } catch { props.onToast('Could not claim reward. Please try again.'); await load(); }
       finally { busy = false; render(); }
     }));
+    root.querySelectorAll<HTMLButtonElement>('[data-equip]').forEach(button => button.addEventListener('click',() => {
+      const reward = collection.rewards.find(candidate => candidate.id === button.dataset.equip);
+      if (reward) void equip(reward,'card');
+    }));
+  }
+  function rewardPreview(reward: MonthlyReward) {
+    return reward.type === 'Theme' ? monthlyThemePreview(reward.id) : `<img src="${MONTHLY_ART[reward.art]}" alt="${reward.name}" loading="lazy">`;
+  }
+  async function equip(reward: MonthlyReward, source: 'card' | 'claim_dialog'): Promise<boolean> {
+    if (busy) return false;
+    busy = true; render();
+    void logMonthlyRewardEvent('monthly_reward_equip_clicked',{ collection: collection.month, item_id: reward.id, source });
+    try {
+      await equipReward(reward);
+      if (!alive || !currentAccount()) return false;
+      void logMonthlyRewardEvent('monthly_reward_equipped',{ collection: collection.month, item_id: reward.id, source });
+      props.onToast(`${reward.name} equipped`);
+      return true;
+    } catch (error) {
+      void logMonthlyRewardEvent('monthly_reward_equip_failed',{ collection: collection.month, item_id: reward.id, source, error_code: errorCode(error) });
+      if (alive && currentAccount()) props.onToast('Could not equip reward. Please try again.');
+      return false;
+    }
+    finally { busy = false; render(); }
+  }
+  function openClaimedDialog(reward: MonthlyReward) {
+    const dialog = document.createElement('dialog');
+    let equippedHere = false;
+    dialog.className = 'monthly-help monthly-claimed';
+    dialog.innerHTML = `<h2>Reward unlocked</h2><div class="monthly-claimed-preview">${rewardPreview(reward)}</div><p class="monthly-claimed-name">${reward.name}</p><p class="monthly-claimed-type">${reward.type}</p><p class="monthly-claimed-hint">Equip it now, or come back to this card any time.</p><div class="monthly-claimed-actions"><button class="btn btn--primary" id="monthly-equip-now">Equip Now</button><button class="btn btn--secondary" id="monthly-equip-later">Maybe Later</button></div>`;
+    const buttons = dialog.querySelectorAll<HTMLButtonElement>('button');
+    dialog.querySelector('#monthly-equip-now')?.addEventListener('click',async () => {
+      buttons.forEach(button => { button.disabled = true; });
+      const ok = await equip(reward,'claim_dialog');
+      if (!ok) { buttons.forEach(button => { button.disabled = false; }); return; }
+      equippedHere = true;
+      dialog.close();
+    });
+    dialog.querySelector('#monthly-equip-later')?.addEventListener('click',() => dialog.close());
+    dialog.addEventListener('close',() => {
+      if (!equippedHere) void logMonthlyRewardEvent('monthly_reward_skipped',{ collection: collection.month, item_id: reward.id });
+      dialog.remove();
+    });
+    document.body.append(dialog);
+    dialog.showModal();
+  }
+  function errorCode(error: unknown): string {
+    if (typeof error === 'object' && error && 'code' in error) return String((error as { code?: unknown }).code ?? 'unknown');
+    if (error instanceof Error) return error.name;
+    return 'unknown';
   }
   async function load() {
     loading = true; failed = false; render();
@@ -84,7 +147,7 @@ export function mountMonthlyChallengeView(root: HTMLElement, props: { onBack: ()
       const active = currentMonthly(next.today);
       if (!active) { props.onBack(); return; }
       const changed = collection.month !== active.month;
-      if (changed) document.querySelector('dialog.monthly-help')?.remove();
+      if (changed) closeDialogs();
       collection = active;
       status = next;
       if (!initialized || changed || selected > status.today) selected = status.today;
@@ -93,7 +156,10 @@ export function mountMonthlyChallengeView(root: HTMLElement, props: { onBack: ()
     catch { failed = true; }
     finally { loading = false; render(); }
   }
+  function closeDialogs() {
+    document.querySelectorAll('dialog.monthly-help').forEach(dialog => dialog.remove());
+  }
   render(); void load();
   const refresh = window.setInterval(() => { if (!busy && !loading) void load(); },60000);
-  return { unmount() { alive = false; clearInterval(refresh); document.querySelector('dialog.monthly-help')?.remove(); } };
+  return { unmount() { alive = false; clearInterval(refresh); closeDialogs(); } };
 }
