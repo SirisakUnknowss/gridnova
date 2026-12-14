@@ -14,6 +14,7 @@ import { showShareModal } from './share-modal';
 import { useStore } from '@state/store';
 import * as api from '@lib/api';
 import { saveGame, deleteGame, type GameInProgress } from '@lib/local-db';
+import { milestone, rememberStart } from '@lib/first-play';
 import { freeHintsForLevel } from '@lib/level';
 import { getBoardPrefs, vibrateTap } from '@lib/prefs';
 
@@ -21,7 +22,10 @@ export interface GameViewProps {
   mode: 'daily' | 'practice';
   origin?: 'random' | 'book' | 'time-attack' | 'monthly';
   monthlyTicket?: string;
+  playNow?: boolean;
+  onGuestSignup?: () => void;
   heartConsumed?: boolean;
+  heartRun?: GameInProgress['heart_run'];
   /**
    * Time Attack: the clock counts DOWN to the deadline the server set when it
    * issued the ticket. Timing is measured against issued_at rather than local
@@ -70,7 +74,7 @@ interface HistoryEntry {
 
 // Module-level (not per-game) — once this tab has proven it's a real
 // visitor (3+ moves in any game today), stop pinging record_visitor_action.
-let visitorEngaged = false;
+let engagedDay = '';
 
 export function mountGameView(root: HTMLElement, props: GameViewProps): { unmount: () => void } {
   const { puzzle, solution, mode, difficulty } = props;
@@ -121,7 +125,10 @@ export function mountGameView(root: HTMLElement, props: GameViewProps): { unmoun
   let mistakes = 0;      // cumulative, true count — drives score penalty, never reset by a continue
   let livesLost = 0;     // resets to 0 on continue — drives hearts display + game-over trigger
   let continuesUsed = 0;
-  let movesForEngagement = 0; // counts up to 3 real digit placements, then reports the visitor as engaged
+  const user = useStore.getState().user;
+  const guest = !IS_CRAZYGAMES && (!user || !!user.is_anonymous);
+  const quick = guest && !!(props.playNow || props.resume?.play_now);
+  let movesForEngagement = props.resume?.placements ?? 0;
   let hintsLeft = FREE_HINTS;
   let paidHintsUsed = 0;
   let noteMode = false;
@@ -254,7 +261,8 @@ export function mountGameView(root: HTMLElement, props: GameViewProps): { unmoun
             <div class="board-menu">
               <div class="gameover-title">Game Over</div>
               <div class="gameover-sub">3 mistakes — better luck next time!</div>
-              <button class="board-menu-btn board-menu-btn--new" id="gameover-new">New Game</button>
+              ${quick ? '<button class="btn btn--primary" id="gameover-signup">Sign up to save your next win</button>' : ''}
+              <button class="board-menu-btn board-menu-btn--new" id="gameover-new">${quick ? 'Play Again' : 'New Game'}</button>
               <button class="board-menu-btn board-menu-btn--leave" id="gameover-leave">Leave Game</button>
             </div>
           </div>
@@ -401,7 +409,10 @@ export function mountGameView(root: HTMLElement, props: GameViewProps): { unmoun
       mode,
       origin: props.origin,
       monthly_ticket: props.monthlyTicket,
+      play_now: quick,
+      placements: movesForEngagement,
       heart_consumed: props.heartConsumed,
+      heart_run: props.heartRun,
       lives_lost: livesLost,
       continues_used: continuesUsed,
       date: props.date,
@@ -564,9 +575,13 @@ export function mountGameView(root: HTMLElement, props: GameViewProps): { unmoun
     const prevNotes = notesSnapshot(r, c);
     let mistakesDelta = 0;
 
-    if (!visitorEngaged && movesForEngagement < 3) {
-      movesForEngagement++;
-      if (movesForEngagement >= 3) { visitorEngaged = true; void api.recordVisitorAction(); }
+    if (++movesForEngagement === 3) {
+      const day = new Date().toISOString().slice(0, 10);
+      if (engagedDay !== day) {
+        engagedDay = day;
+        void api.recordVisitorAction();
+      }
+      if (quick) milestone('three');
     }
 
     userBoard[r][c] = n;
@@ -604,6 +619,8 @@ export function mountGameView(root: HTMLElement, props: GameViewProps): { unmoun
     syncUndoRedo();
     moves.push({ r, c, n, t: nextMoveTime() });
     rerender();
+
+    if (quick && !boardsEqual(userBoard, solution)) saveProgress();
 
     // Animate only after the rerender that rebuilt this cell — the element
     // the animation lands on doesn't exist before it.
@@ -717,7 +734,7 @@ export function mountGameView(root: HTMLElement, props: GameViewProps): { unmoun
       hintCountEl.textContent = String(hintsLeft);
       hintBtn.disabled = false;
       hintBtn.title = '';
-    } else if (mode !== 'daily' && !BOOK && paidHintsUsed < 3) {
+    } else if (mode !== 'daily' && !BOOK && !TA && paidHintsUsed < 3) {
       const cost = PAID_HINT_COSTS[paidHintsUsed];
       const coins = useStore.getState().coins ?? 0;
       hintCountEl.innerHTML = `${ic.coin(14)} ${cost}`;
@@ -740,7 +757,7 @@ export function mountGameView(root: HTMLElement, props: GameViewProps): { unmoun
     }
 
     // Daily mode — no coin hints. Book is capped at its 3 by design.
-    if (mode === 'daily' || BOOK) return;
+    if (mode === 'daily' || BOOK || TA) return;
     // All paid hints used
     if (paidHintsUsed >= 3) return;
 
@@ -839,6 +856,7 @@ export function mountGameView(root: HTMLElement, props: GameViewProps): { unmoun
       return;
     }
     gameWon = true;
+    if (quick) milestone('win');
     gameplayStop();
     if (timerHandle) clearInterval(timerHandle);
     if (autosaveHandle) { clearInterval(autosaveHandle); autosaveHandle = null; }
@@ -905,6 +923,7 @@ export function mountGameView(root: HTMLElement, props: GameViewProps): { unmoun
   }
 
   function endGame() {
+    if (quick) milestone('loss');
     gameWon = true;
     gameplayStop();
     if (timerHandle) { clearInterval(timerHandle); timerHandle = null; }
@@ -1024,6 +1043,7 @@ export function mountGameView(root: HTMLElement, props: GameViewProps): { unmoun
     saveProgress();
     props.onExit();
   });
+  root.querySelector('#gameover-signup')?.addEventListener('click', () => props.onGuestSignup?.());
   root.querySelector('#gameover-new')?.addEventListener('click', () => {
     if (props.onNewGame) props.onNewGame(); else props.onExit();
   });
@@ -1098,8 +1118,13 @@ export function mountGameView(root: HTMLElement, props: GameViewProps): { unmoun
 
   rerender();
   syncUndoRedo();
-  if (props.origin === 'monthly') saveProgress();
+  if (mode === 'daily' || quick) saveProgress();
   if (!gameWon) gameplayStart();
+  if (guest && boardEl.isConnected && boardEl.children.length === 81) {
+    rememberStart();
+    milestone('board');
+    if (quick && !props.resume) milestone('easy');
+  }
 
   return {
     unmount() {

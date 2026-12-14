@@ -57,7 +57,7 @@ function todayUtc(): string {
   return new Date().toISOString().slice(0, 10);
 }
 
-interface GuestHearts { hearts: number; date: string; }
+interface GuestHearts { refunded?: string[]; hearts: number; date: string; }
 
 export function readGuestHearts(): GuestHearts {
   let stored: GuestHearts | null = null;
@@ -83,14 +83,16 @@ function writeGuestHearts(v: GuestHearts): void {
 export function consumeGuestHeart(): { ok: boolean; consumed: boolean; hearts: number } {
   const g = readGuestHearts();
   if (g.hearts <= 0) return { ok: false, consumed: false, hearts: 0 };
-  const next = { hearts: g.hearts - 1, date: g.date };
+  const next = { ...g, hearts: g.hearts - 1, date: g.date };
   writeGuestHearts(next);
   return { ok: true, consumed: true, hearts: next.hearts };
 }
 
-export function refundGuestHeart(): void {
+export function refundGuestHeart(runId?: string): void {
   const g = readGuestHearts();
-  writeGuestHearts({ hearts: Math.min(HEARTS_MAX, g.hearts + 1), date: g.date });
+  if (runId && g.refunded?.includes(runId)) return;
+  if (runId) g.refunded = [...(g.refunded ?? []), runId];
+  writeGuestHearts({ ...g, hearts: Math.min(HEARTS_MAX, g.hearts + 1), date: g.date });
 }
 
 export async function getHearts(): Promise<HeartsState | null> {

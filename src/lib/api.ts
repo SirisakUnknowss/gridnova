@@ -505,19 +505,13 @@ export function getGuestDisplayId(): string {
  * browser/device session (one member open across 3 browsers is 1 member,
  * not 3 — guests have no account to dedupe by, so session_id is all we get).
  */
-export async function trackVisit(isGuest: boolean, userId?: string): Promise<void> {
+export async function trackVisit(): Promise<void> {
   try {
     const session_id = getSessionId();
     const visited_date = new Date().toISOString().slice(0, 10);
-    await supabase
-      .from('visitor_sessions')
-      .upsert(
-        { session_id, visited_date, is_guest: isGuest, user_id: isGuest ? null : userId ?? null },
-        { onConflict: 'session_id,visited_date' }
-      );
+    await supabase.rpc('record_activation_visit', { p_session_id: session_id });
 
-    // Separate call rather than columns on the upsert above: the RPC keeps the
-    // first origin it ever saw, so a later visit can't blank it out.
+    // Attribution remains first-write-wins even if the player signs in later.
     const a = getAttribution();
     await supabase.rpc('record_visit_attribution', {
       p_session_id: session_id,
