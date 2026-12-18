@@ -31,3 +31,32 @@ export function nextStreakMilestone(streak: number): { days: number; coins: numb
   if (days === undefined) return null;
   return { days, coins: STREAK_MILESTONE_COINS[days], remaining: days - streak };
 }
+
+export type StreakStatus = 'safe' | 'at-risk' | 'none';
+
+/**
+ * What a player's streak is worth right now.
+ *
+ * current_streak in the database is whatever the last Daily left there, so it
+ * keeps reading 6 long after a streak broke — only the date it was last
+ * extended says whether it is still alive.
+ *
+ * `safe`: today's Daily is done. `at-risk`: alive, but it ends at the next UTC
+ * midnight unless they play. `none`: nothing to lose.
+ */
+export function streakStatus(
+  streak: number,
+  lastDailyPlayed: string | null,
+  today: string,
+): { status: StreakStatus; days: number } {
+  if (!streak || !lastDailyPlayed) return { status: 'none', days: 0 };
+  if (lastDailyPlayed === today) return { status: 'safe', days: streak };
+  if (lastDailyPlayed === previousUtcDate(today)) return { status: 'at-risk', days: streak };
+  return { status: 'none', days: 0 };
+}
+
+function previousUtcDate(date: string): string {
+  const d = new Date(`${date}T00:00:00Z`);
+  d.setUTCDate(d.getUTCDate() - 1);
+  return d.toISOString().slice(0, 10);
+}

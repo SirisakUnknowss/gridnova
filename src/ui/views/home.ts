@@ -8,7 +8,8 @@ import { framedAvatarHTML } from '../components/avatar-frame';
 import { useStore, accountScope } from '@state/store';
 import { getMonthlyStatus } from '@lib/monthly-challenge';
 import { currentMonthly } from '@lib/monthly-discovery';
-import { formatCompact, todayUtc } from '@lib/format';
+import { formatCompact, formatNumber, todayUtc } from '@lib/format';
+import { nextStreakMilestone, streakStatus } from '@lib/streak';
 import { levelProgress } from '@lib/level';
 import { bottomNavHTML, wireBottomNav, type BottomNavCallbacks } from '../components/bottom-nav';
 import { isMuted, toggleMute } from '@lib/sound';
@@ -127,6 +128,7 @@ export function homeViewHTML(quickPlay?: HomeViewProps['quickPlay']): string {
           <span class="daily-hero-diff">${todayDifficulty.charAt(0).toUpperCase() + todayDifficulty.slice(1)}</span>
         </div>
         <button class="btn playmode-card-v2-btn" id="home-daily-play">Play Daily <span aria-hidden="true">›</span></button>
+        <div class="daily-streak-note" id="home-daily-streak" hidden></div>
         <div class="daily-entry-note" id="home-daily-entry">${ACCOUNTS_ENABLED ? `${ic.heart(14)} 1 heart · Refunded on win` : 'Same puzzle for every player worldwide'}</div>
         <div class="daily-hero-stats">
           <div class="daily-hero-stat"><div class="daily-stat-icon" aria-hidden="true">${ic.daily(22)}</div><div class="daily-hero-stat-value" id="home-daily-status">Not played<br>today</div></div>
@@ -283,8 +285,34 @@ export function mountHomeView(root: HTMLElement, props: HomeViewProps): { unmoun
     else props.onPlayDaily();
   });
 
+  // The streak only lives in Daily Recap, two taps away, so Home never said
+  // what a player stands to lose by skipping today. Members see it here.
+  const streakNote = root.querySelector<HTMLElement>('#home-daily-streak')!;
+  function renderStreakNote(playedToday: boolean) {
+    const s = useStore.getState();
+    if (!ACCOUNTS_ENABLED || !s.user || s.user.is_anonymous) return;
+    const { status, days } = streakStatus(s.currentStreak, s.lastDailyPlayed, today);
+    const live = playedToday ? 'safe' : status;
+    const next = nextStreakMilestone(days);
+    const reward = next ? ` · +${formatNumber(next.coins)} coins at ${next.days}` : '';
+
+    if (days > 0 && live === 'safe') {
+      streakNote.className = 'daily-streak-note';
+      streakNote.innerHTML = `${ic.streak(14)} ${days}-day streak kept${reward}`;
+    } else if (days > 0) {
+      streakNote.className = 'daily-streak-note daily-streak-note--risk';
+      streakNote.innerHTML = `${ic.streak(14)} ${days}-day streak ends today — play to keep it${reward}`;
+    } else {
+      streakNote.className = 'daily-streak-note';
+      streakNote.innerHTML = `${ic.streak(14)} Play today to start a streak${reward}`;
+    }
+    streakNote.hidden = false;
+  }
+  renderStreakNote(false);
+
   function markCompleted() {
     alreadyCompleted = true;
+    renderStreakNote(true);
     root.querySelector('#home-daily-status')!.textContent = 'Completed';
     root.querySelector('#home-daily-entry')!.textContent = 'Come back tomorrow for a new puzzle';
     playBtn.textContent = '✓ Completed today';

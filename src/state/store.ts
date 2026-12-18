@@ -23,6 +23,8 @@ interface AppState {
   level: number;
   currentStreak: number;
   longestStreak: number;
+  /** UTC date (YYYY-MM-DD) of the last Daily the player finished, if any. */
+  lastDailyPlayed: string | null;
   equipped: Equipped;
   inventory: string[]; // item ids owned
   currentView: View;
@@ -64,6 +66,7 @@ export const useStore = create<AppState>((set, get) => ({
   level: 1,
   currentStreak: 0,
   longestStreak: 0,
+  lastDailyPlayed: null,
   equipped: { theme_id: null, background_id: null, board_color_id: null, avatar: { emoji: '👤' } },
   inventory: [],
   currentView: 'loading',
@@ -78,6 +81,7 @@ export const useStore = create<AppState>((set, get) => ({
   setUser: (user) => set(get().user?.id === user?.id ? { user } : {
     accountRevision: get().accountRevision + 1,
     user, profile: null, inventory: [], coins: 0, xp: 0, level: 1, currentStreak: 0, longestStreak: 0,
+    lastDailyPlayed: null,
     equipped: { theme_id: null, background_id: null, board_color_id: null, frame_id: null, avatar: { emoji: '👤' } },
   }),
   setProfile: (profile) => set({ profile }),

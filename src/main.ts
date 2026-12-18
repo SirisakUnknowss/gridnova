@@ -138,6 +138,7 @@ async function loadUserData(): Promise<void> {
       level: progression.level,
       currentStreak: progression.current_streak,
       longestStreak: progression.longest_streak ?? 0,
+      lastDailyPlayed: progression.last_daily_played ?? null,
     });
     if (profile) set({ profile });
     if (equipped) {
@@ -1243,6 +1244,7 @@ async function refreshStreakAndToast() {
       xp: Number(prog.xp ?? useStore.getState().xp),
       level: prog.level ?? useStore.getState().level,
       currentStreak: newStreak,
+      lastDailyPlayed: prog.last_daily_played ?? null,
     });
     if (newStreak <= prevStreak) return;
 
