@@ -1,4 +1,4 @@
-import { hasStarted, milestone, newGuest, savedPractice } from './lib/first-play';
+import { hasStarted, milestone, newGuest, savedForLink, savedPractice } from './lib/first-play';
 import { chargeRun, finishStart, retryHearts, settleRun, type HeartRun } from './lib/run-hearts';
 import { TIME_ATTACK_TIERS } from './engine/scoring';
 import { isComplete } from './engine/validator';
@@ -921,18 +921,26 @@ function mountPractice(level: Difficulty, stage: number, resume?: GameInProgress
   resumePractice = false;
 }
 
-/**
- * `?play=easy` — a content page links straight into a playable puzzle.
- *
- * Guests get the same treatment as Quick Play (playNow), so a visitor who
- * arrives from an article is counted in the same activation funnel as one who
- * taps Quick Play on Home instead of landing outside it.
- */
-function playFromLink(level: Difficulty) {
-  if (guestPlayer()) milestone('click');
-  offerFirstGame = false;
-  resumePractice = false;
-  mountPractice(level, randomStage(), undefined, guestPlayer());
+async function playFromLink(target: Difficulty | 'daily') {
+  const sameAccount = accountScope();
+  const screen = root.firstElementChild;
+  try {
+    const games = await listGames();
+    if (!sameAccount() || root.firstElementChild !== screen) return;
+    const saved = savedForLink(games, target, todayUtc());
+    if (target === 'daily') {
+      if (saved) await playDailyResume(saved);
+      else await playDaily();
+      return;
+    }
+    if (saved) return playPracticeResume(saved);
+    if (guestPlayer()) milestone('click');
+    offerFirstGame = false;
+    mountPractice(target, randomStage(), undefined, guestPlayer());
+  } catch (err) {
+    captureError(err, { phase: 'playFromLink' });
+    toast('Could not open your puzzle. Please try again.');
+  }
 }
 
 function readPlayFromSearch(search: string): Difficulty | 'daily' | null {
@@ -1582,8 +1590,7 @@ async function boot() {
     });
   } else if (pendingPlay) {
     markOnboarded();
-    if (pendingPlay === 'daily') void playDaily();
-    else playFromLink(pendingPlay);
+    void playFromLink(pendingPlay);
   } else if (pendingChallenge) {
     showChallengeModal({
       challenge: pendingChallenge,

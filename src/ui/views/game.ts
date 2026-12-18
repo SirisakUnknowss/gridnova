@@ -1123,7 +1123,7 @@ export function mountGameView(root: HTMLElement, props: GameViewProps): { unmoun
   if (guest && boardEl.isConnected && boardEl.children.length === 81) {
     rememberStart();
     milestone('board');
-    if (quick && !props.resume) milestone('easy');
+    if (quick && difficulty === 'easy' && !props.resume) milestone('easy');
   }
 
   return {

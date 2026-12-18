@@ -64,3 +64,20 @@ it('separates click from board and suppresses repeated steps on reload', async (
     'visit', 'eligible', 'click', 'board', 'easy', 'three', 'win', 'signup',
   ]);
 });
+
+it('resumes only today’s regular Daily from an article', async () => {
+  const { savedForLink } = await import('../../src/lib/first-play');
+  const today = '2026-12-18';
+  const daily = { mode: 'daily', date: today } as GameInProgress;
+  const other: GameInProgress[] = [{ ...daily, origin: 'monthly' }, { ...daily, date: '2026-12-17' }];
+  expect(savedForLink(other, 'daily', today)).toBeUndefined();
+  expect(savedForLink([...other, daily], 'daily', today)).toBe(daily);
+});
+
+it('preserves matching practice progress without opening another mode', async () => {
+  const { savedForLink } = await import('../../src/lib/first-play');
+  const game = { mode: 'practice', level: 'medium', started_at: 1 } as GameInProgress;
+  const games: GameInProgress[] = [game, { ...game, origin: 'book', started_at: 2 }, { ...game, level: 'hard', started_at: 3 }];
+  expect(savedForLink(games, 'medium', '')).toBe(game);
+  expect(savedForLink(games, 'easy', '')).toBeUndefined();
+});

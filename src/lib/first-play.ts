@@ -1,3 +1,4 @@
+import type { Difficulty } from '../engine/types';
 import { getSessionId } from './api';
 import { supabase } from './supabase';
 import type { GameInProgress } from './local-db';
@@ -54,4 +55,11 @@ export async function newGuest(games: GameInProgress[]) {
 export function savedPractice(games: GameInProgress[]) {
   return games.filter(g => g.mode === 'practice' && !g.origin && g.level)
     .sort((a, b) => b.started_at - a.started_at)[0];
+}
+
+export function savedForLink(games: GameInProgress[], target: Difficulty | 'daily', today: string) {
+  if (target === 'daily') {
+    return games.find(g => g.mode === 'daily' && !g.origin && g.date === today);
+  }
+  return savedPractice(games.filter(g => g.level === target));
 }
