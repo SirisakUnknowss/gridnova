@@ -919,6 +919,27 @@ function mountPractice(level: Difficulty, stage: number, resume?: GameInProgress
   resumePractice = false;
 }
 
+/**
+ * `?play=easy` — a content page links straight into a playable puzzle.
+ *
+ * Guests get the same treatment as Quick Play (playNow), so a visitor who
+ * arrives from an article is counted in the same activation funnel as one who
+ * taps Quick Play on Home instead of landing outside it.
+ */
+function playFromLink(level: Difficulty) {
+  if (guestPlayer()) milestone('click');
+  offerFirstGame = false;
+  resumePractice = false;
+  mountPractice(level, randomStage(), undefined, guestPlayer());
+}
+
+function readPlayFromSearch(search: string): Difficulty | 'daily' | null {
+  const value = new URLSearchParams(search).get('play');
+  if (!value) return null;
+  if (value === 'daily') return 'daily';
+  return DIFFICULTIES.includes(value as Difficulty) ? value as Difficulty : null;
+}
+
 async function playBook(level: Difficulty) {
   const stale = await listGames();
   for (const g of stale.filter(g => g.origin === 'book' && g.level === level)) {
@@ -1387,6 +1408,15 @@ async function boot() {
   const devPreview = import.meta.env.DEV ? searchParams.get('preview') : null;
   const refCode = searchParams.get('ref');
   if (refCode) localStorage.setItem('gridnova_ref', refCode);
+  // Strip `play` once read, but leave utm_* in place: attribution reads them
+  // later (trackVisit), and they are how a content page's traffic is credited.
+  const pendingPlay = readPlayFromSearch(window.location.search);
+  if (pendingPlay) {
+    const cleaned = new URLSearchParams(window.location.search);
+    cleaned.delete('play');
+    const qs = cleaned.toString();
+    window.history.replaceState({}, document.title, qs ? `${window.location.pathname}?${qs}` : window.location.pathname);
+  }
   const pendingChallenge = readChallengeFromSearch(window.location.search);
   if (pendingChallenge && window.location.search.includes('c=')) {
     const cleaned = new URLSearchParams(window.location.search);
@@ -1531,6 +1561,10 @@ async function boot() {
       initialTab: 'challenge',
       onToast: toast,
     });
+  } else if (pendingPlay) {
+    markOnboarded();
+    if (pendingPlay === 'daily') void playDaily();
+    else playFromLink(pendingPlay);
   } else if (pendingChallenge) {
     showChallengeModal({
       challenge: pendingChallenge,

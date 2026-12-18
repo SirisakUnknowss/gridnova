@@ -20,6 +20,19 @@
     "/terms.html",
     "/privacy",
     "/privacy.html",
-    "/legal/*"
+    "/legal/*",
+    "/content/*",
+    "/sudoku-rules",
+    "/sudoku-rules.html",
+    "/sudoku-tips",
+    "/sudoku-tips.html",
+    "/daily-sudoku",
+    "/daily-sudoku.html",
+    "/sudoku",
+    "/sudoku.html",
+    "/sudoku-difficulty-levels",
+    "/sudoku-difficulty-levels.html",
+    "/advanced-sudoku-techniques",
+    "/advanced-sudoku-techniques.html"
   ]
 }

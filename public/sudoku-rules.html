@@ -1,0 +1,115 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>How to Play Sudoku — The Rules in 2 Minutes · GridNova</title>
+  <meta name="description" content="The rules of Sudoku explained with a worked example: one number per row, column and 3×3 box. Learn the rule, then play a free puzzle right away.">
+  <link rel="canonical" href="https://gridnova.pages.dev/sudoku-rules">
+  <meta name="theme-color" content="#667eea">
+  <link rel="icon" type="image/png" sizes="32x32" href="/icons/favicon-32-transparent.png">
+  <meta property="og:type" content="article">
+  <meta property="og:title" content="How to Play Sudoku — The Rules in 2 Minutes">
+  <meta property="og:description" content="The rules of Sudoku explained with a worked example, then a free puzzle to try.">
+  <meta property="og:url" content="https://gridnova.pages.dev/sudoku-rules">
+  <meta property="og:image" content="https://gridnova.pages.dev/icons/og-banner.jpg">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@400;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="/content/page.css">
+  <script type="application/ld+json">
+  {
+    "@context": "https://schema.org",
+    "@type": "FAQPage",
+    "mainEntity": [
+      {
+        "@type": "Question",
+        "name": "Do you need maths to solve Sudoku?",
+        "acceptedAnswer": { "@type": "Answer", "text": "No. Sudoku never asks you to add or multiply anything. The digits 1-9 are just nine different symbols; the puzzle is about where each one can and cannot go." }
+      },
+      {
+        "@type": "Question",
+        "name": "Can a Sudoku puzzle have more than one answer?",
+        "acceptedAnswer": { "@type": "Answer", "text": "A proper Sudoku has exactly one solution, and every step can be reached by logic alone. If a puzzle has two valid answers it is broken, not hard." }
+      },
+      {
+        "@type": "Question",
+        "name": "Is guessing allowed in Sudoku?",
+        "acceptedAnswer": { "@type": "Answer", "text": "You never have to guess. Every proper puzzle can be finished by elimination, though in harder grids the chain of eliminations gets longer." }
+      }
+    ]
+  }
+  </script>
+</head>
+<body>
+  <main>
+    <a class="brand" href="/"><img src="/icons/icon-192.png" alt=""> GridNova</a>
+    <article>
+      <h1>How to play Sudoku</h1>
+      <p class="lede">One rule, three places it applies. If you have two minutes, you know enough to finish your first puzzle.</p>
+
+      <h2>The only rule</h2>
+      <p>A Sudoku grid is 9×9, split into nine 3×3 boxes. Some cells already hold a number — those are the clues, and they never change. Your job is to fill every empty cell so that:</p>
+      <ul>
+        <li>each <strong>row</strong> holds the numbers 1-9, each exactly once;</li>
+        <li>each <strong>column</strong> holds the numbers 1-9, each exactly once;</li>
+        <li>each <strong>3×3 box</strong> holds the numbers 1-9, each exactly once.</li>
+      </ul>
+      <p>That is the whole game. There is no arithmetic: the digits are nine symbols that each need a home, and the three rules above tell you which homes are still free.</p>
+
+      <h2>A worked example</h2>
+      <p>Look at the highlighted cell. What belongs there?</p>
+      <div class="demo" role="img" aria-label="A Sudoku grid with one cell highlighted in the top row, third column">
+        <span>5</span><span>3</span><span class="mark">?</span><span>6</span><span>7</span><span></span><span>9</span><span>1</span><span>2</span>
+        <span>6</span><span></span><span>2</span><span>1</span><span>9</span><span>5</span><span>3</span><span></span><span>8</span>
+        <span></span><span>9</span><span>8</span><span>3</span><span></span><span>2</span><span>5</span><span>6</span><span>7</span>
+        <span>8</span><span>5</span><span>9</span><span></span><span>6</span><span>1</span><span>4</span><span>2</span><span></span>
+        <span>4</span><span>2</span><span></span><span>8</span><span>5</span><span>3</span><span></span><span>9</span><span>1</span>
+        <span></span><span>1</span><span>3</span><span>9</span><span>2</span><span></span><span>8</span><span>5</span><span>6</span>
+        <span>9</span><span></span><span>1</span><span>5</span><span>3</span><span>7</span><span>2</span><span></span><span>4</span>
+        <span>2</span><span>8</span><span>7</span><span>4</span><span></span><span>9</span><span>6</span><span>3</span><span></span>
+        <span>3</span><span>4</span><span>5</span><span></span><span>8</span><span>6</span><span></span><span>7</span><span>9</span>
+      </div>
+      <p class="caption">The two empty cells in the top row can only be 4 and 8.</p>
+      <p>Read the top row: it already has 5, 3, 6, 7, 9, 1 and 2, so the two gaps must be <strong>4</strong> and <strong>8</strong> in some order. Now read the third column downwards: it already contains an 8. So 8 cannot go in the highlighted cell, and the answer is <strong>4</strong>.</p>
+      <p>That move — narrow a cell down with one rule, rule out the rest with another — is the move you will make a few hundred times. Everything else is practice.</p>
+
+      <div class="cta">
+        <a class="cta-btn" href="/?play=easy&amp;utm_source=gridnova-content&amp;utm_medium=article&amp;utm_campaign=sudoku-rules">Play an easy puzzle</a>
+        <p class="cta-note">Free, no account needed, opens straight into a board.</p>
+      </div>
+
+      <h2>How to start a puzzle</h2>
+      <ol>
+        <li><strong>Find the fullest row, column or box.</strong> The more clues around a cell, the fewer numbers are still legal there.</li>
+        <li><strong>Count what is missing.</strong> If a box has eight numbers, the ninth is forced — fill it, and the row and column it sits in get easier too.</li>
+        <li><strong>Work in pencil.</strong> When a cell is down to two or three candidates, note them. The notes do the remembering so you do not have to.</li>
+        <li><strong>Follow each number you place.</strong> A new number changes its row, its column and its box. Check those three before you look anywhere else.</li>
+      </ol>
+
+      <h2>Mistakes beginners make</h2>
+      <ul>
+        <li><strong>Solving cell by cell, left to right.</strong> Sudoku is not read in order; go where the clues are dense.</li>
+        <li><strong>Guessing to break a deadlock.</strong> A proper puzzle never needs it. If you are stuck, you have missed an elimination, not run out of logic.</li>
+        <li><strong>Forgetting the box.</strong> Rows and columns are easy to scan; the 3×3 box is where most beginners' errors hide.</li>
+      </ul>
+
+      <h2>Common questions</h2>
+      <h3>Do you need to be good at maths?</h3>
+      <p>No. Nothing is ever added, and the numbers could be nine colours or nine animals without changing the puzzle.</p>
+      <h3>Can a puzzle have two answers?</h3>
+      <p>Not a proper one. Every Sudoku worth solving has exactly one solution reachable by logic. If you find a grid with two, it is broken rather than difficult.</p>
+      <h3>How long should a puzzle take?</h3>
+      <p>An easy grid takes most new players 10-20 minutes, and a few minutes once the scanning becomes automatic. Hard grids stay slow for everyone — that is the point of them.</p>
+
+      <nav class="more">
+        <a href="/sudoku-tips">5 techniques that make you faster</a>
+        <a href="/sudoku-difficulty-levels">Difficulty levels explained</a>
+        <a href="/daily-sudoku">About the daily puzzle</a>
+        <a href="/sudoku">All guides</a>
+      </nav>
+    </article>
+    <footer><a href="/">Play GridNova</a> · <a href="/privacy">Privacy</a> · <a href="/terms">Terms</a></footer>
+  </main>
+</body>
+</html>

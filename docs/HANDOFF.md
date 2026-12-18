@@ -1,5 +1,9 @@
 # GridNova staging handoff — 2026-10-06
 
+## Deferred UX/UI review (2026-12-14)
+
+- [ ] Once the owner confirms from player data that both Marketing & Content and Daily Retention have succeeded with sustained 100+ daily unique players (including guests who start a game), revisit the full game UX/UI and report how well it suits Sudoku. Review and report only.
+
 ## Current staging status (supersedes older pending notes below)
 - Avatar Frames (2026-10-07): four permanent coin items (Star Halo 800, Ocean Bubbles 1200, Sakura Bloom 1600, Royal Orbit 2000). Frames tab in Shop/My Collection, non-mutating preview, confirmation purchase, independent frame equip/remove, Home/Profile display and login persistence. New append-only migration adds frame_id plus ownership trigger and authenticated equip_avatar_frame RPC restricted to auth.uid(); purchase uses existing purchase-item. Staging migration applied through verified new-account connector only. QA bought Star Halo (1211→411), then received an explicitly logged 800 coin staging_frame_qa_credit to restore test balance. Ownership/duplicate rejection, preservation of avatar, removal and Collection verified. Security advisor flags the intentional authenticated SECURITY DEFINER RPC; unauthenticated execute is revoked, ownership is enforced by trigger, search_path is empty. Existing unrelated advisor findings remain; https://supabase.com/docs/guides/database/database-linter?lint=0029_authenticated_security_definer_function_executable . No production deployment.
 - Quests now render opaque theme cards with gaps and theme-colored progress bars; claimed cards retain their surface. Premium modal uses the shared image icon library and theme card surfaces instead of emoji/legacy onboarding rows. With no packages it explicitly says membership is coming soon.

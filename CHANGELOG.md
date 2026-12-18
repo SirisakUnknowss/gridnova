@@ -1,3 +1,13 @@
+## 2.5.0 — 2026-12-18
+
+### Added
+- เพิ่มหน้าเนื้อหา 6 หน้าที่ Google เก็บ index ได้ (`/sudoku`, `/sudoku-rules`, `/sudoku-tips`, `/sudoku-difficulty-levels`, `/advanced-sudoku-techniques`, `/daily-sudoku`) เป็น HTML ล้วนที่ไม่โหลด app bundle และถูกกันออกจาก precache กับ Pages Function เหมือนหน้า legal
+- เพิ่มลิงก์เข้าเกมโดยตรง `?play=<difficulty|daily>` — เปิดกระดานระดับนั้นทันทีตอน boot และผู้เล่น guest จะได้ flow เดียวกับ Quick Play จึงถูกนับใน activation funnel เดิม
+- ทุกปุ่มเล่นในหน้าเนื้อหาติด `utm_source=gridnova-content` พร้อม campaign แยกรายหน้า (17 จุด) ซึ่ง `visitor_source()` แปลงเป็น source ในหน้า admin ได้เลยโดยไม่ต้องแก้ DB
+
+### Changed
+- sitemap เพิ่มจาก 3 เป็น 9 URL และอัปเดต `_routes.json` / `globIgnores` ให้ครอบคลุมหน้าใหม่
+
 ## 2.4.0 — 2026-12-14
 
 ### Added

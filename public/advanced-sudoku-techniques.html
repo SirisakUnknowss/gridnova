@@ -1,0 +1,80 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Advanced Sudoku Techniques — Naked Pairs, X-Wing, Y-Wing · GridNova</title>
+  <meta name="description" content="The techniques that solve hard and expert Sudoku: naked and hidden pairs, box-line reduction, X-Wing, Y-Wing and Swordfish — each explained in plain language with when to look for it.">
+  <link rel="canonical" href="https://gridnova.pages.dev/advanced-sudoku-techniques">
+  <meta name="theme-color" content="#667eea">
+  <link rel="icon" type="image/png" sizes="32x32" href="/icons/favicon-32-transparent.png">
+  <meta property="og:type" content="article">
+  <meta property="og:title" content="Advanced Sudoku Techniques — Naked Pairs, X-Wing, Y-Wing">
+  <meta property="og:description" content="The techniques that solve hard and expert Sudoku, explained in plain language.">
+  <meta property="og:url" content="https://gridnova.pages.dev/advanced-sudoku-techniques">
+  <meta property="og:image" content="https://gridnova.pages.dev/icons/og-banner.jpg">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@400;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="/content/page.css">
+</head>
+<body>
+  <main>
+    <a class="brand" href="/"><img src="/icons/icon-192.png" alt=""> GridNova</a>
+    <article>
+      <h1>Advanced Sudoku techniques</h1>
+      <p class="lede">Every technique below does the same job: it removes a candidate from a cell without solving it. On hard grids that is the whole game — you eliminate until something becomes forced.</p>
+      <p>These assume you are comfortable with scanning, naked singles and hidden singles. If a hard puzzle still ends in guesswork after you have tried them, the move you missed is almost always one of the first three here, not one of the last two.</p>
+
+      <h2>Naked pairs and triples</h2>
+      <p>Two cells in the same row, column or box have exactly the same two candidates — say 3 and 7, and nothing else. You do not know which is which, but you know those two cells will use up both numbers between them. So <strong>no other cell in that row, column or box can be 3 or 7</strong>.</p>
+      <p>Triples work the same way with three cells and three candidates, and the cells do not each need all three: {2,5}, {5,9} and {2,9} is a valid triple, because between them those three cells consume 2, 5 and 9.</p>
+      <p><strong>When to look:</strong> right after a region drops to four or five empty cells. That is when pairs appear and when the elimination is worth the most.</p>
+
+      <h2>Hidden pairs</h2>
+      <p>The mirror image, and much easier to walk past. Two numbers can each only go in the same two cells of a region — but those cells also carry other candidates. Since the two numbers must occupy those two cells, every other candidate in them can be deleted.</p>
+      <p>Hidden pairs rarely place a number themselves. They clean up two cells so that something else becomes a naked single a move later.</p>
+
+      <h2>Box-line reduction</h2>
+      <p>The reverse of the pointing pair. If the only cells in a <em>row</em> that can hold a 6 all sit inside one box, then that box's 6 is in that row — so the 6 can be removed from the rest of the box.</p>
+      <p>Pointing pairs push information out of a box into a line; box-line reduction pushes it from a line back into a box. Hard puzzles usually need both, often alternating.</p>
+
+      <div class="cta">
+        <a class="cta-btn" href="/?play=hard&amp;utm_source=gridnova-content&amp;utm_medium=article&amp;utm_campaign=advanced-techniques">Play a hard puzzle</a>
+        <p class="cta-note">Free, no account needed — a grid that will actually need these.</p>
+      </div>
+
+      <h2>X-Wing</h2>
+      <p>Pick a candidate, say 4. Find two rows where 4 can go in <strong>exactly two cells</strong>, and where those cells sit in the same two columns. Those four cells form a rectangle.</p>
+      <p>Whatever happens, one row puts its 4 on the left column and the other puts its 4 on the right — there is no arrangement where both 4s share a column. So the two columns have their 4s accounted for, and <strong>every other cell in those two columns can lose the candidate 4</strong>.</p>
+      <p>It works with the roles swapped too: two columns with exactly two spots each, lining up in the same two rows, eliminates from those rows.</p>
+      <p><strong>When to look:</strong> when the grid is half full, nothing is forced, and one candidate keeps showing up in neat pairs. Scan one number at a time across all nine rows — hunting "any X-Wing anywhere" is how people decide the technique is too hard.</p>
+
+      <h2>Y-Wing</h2>
+      <p>Three cells, each with exactly two candidates. A pivot holding {A,B}, and two cells it can see — one holding {A,C}, the other {B,C}.</p>
+      <p>The pivot is either A or B. If it is A, the second cell must be C. If it is B, the third cell must be C. Either way <strong>one of the two wings is C</strong>, so any cell that can see both wings cannot be C.</p>
+      <p>Y-Wing eliminates in an odd-looking place — often a cell nowhere near the three you were studying — which is exactly why it breaks grids that look dead.</p>
+
+      <h2>Swordfish</h2>
+      <p>X-Wing with three rows instead of two. A candidate appears in at most three cells in each of three rows, and all of those cells fall within the same three columns. The three rows use up that candidate in those three columns, so it can be removed from the rest of them.</p>
+      <p>It is rare, it is slow to spot by hand, and most expert puzzles can be finished without it. Learn it last, if at all.</p>
+
+      <h2>Working habits that matter more than any technique</h2>
+      <ul>
+        <li><strong>Keep candidates honest.</strong> These techniques are only as good as your pencil marks. One stale candidate and an elimination becomes a wrong answer twenty moves later.</li>
+        <li><strong>One number at a time.</strong> X-Wing, Swordfish and pointing pairs are all single-candidate patterns. Scanning for "something interesting" finds nothing.</li>
+        <li><strong>Eliminate, then re-scan.</strong> The point of an elimination is the single it creates somewhere else. After any of these, sweep the affected regions again before hunting for another pattern.</li>
+        <li><strong>If you are guessing, you missed one.</strong> Every proper puzzle is solvable by logic — including every puzzle in GridNova, because the generator rejects any grid with more than one solution.</li>
+      </ul>
+
+      <nav class="more">
+        <a href="/sudoku-tips">5 techniques that make you faster</a>
+        <a href="/sudoku-difficulty-levels">Difficulty levels explained</a>
+        <a href="/sudoku-rules">The rules</a>
+        <a href="/sudoku">All guides</a>
+      </nav>
+    </article>
+    <footer><a href="/">Play GridNova</a> · <a href="/privacy">Privacy</a> · <a href="/terms">Terms</a></footer>
+  </main>
+</body>
+</html>
