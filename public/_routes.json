@@ -27,6 +27,12 @@
     "/sudoku-tips",
     "/sudoku-tips.html",
     "/daily-sudoku",
-    "/daily-sudoku.html"
+    "/daily-sudoku.html",
+    "/sudoku",
+    "/sudoku.html",
+    "/sudoku-difficulty-levels",
+    "/sudoku-difficulty-levels.html",
+    "/advanced-sudoku-techniques",
+    "/advanced-sudoku-techniques.html"
   ]
 }

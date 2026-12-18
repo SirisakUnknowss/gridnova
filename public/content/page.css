@@ -67,3 +67,21 @@ a { color: var(--brand-primary); }
 nav.more { margin-top: 26px; padding-top: 16px; border-top: 1px solid var(--app-border); font-size: 15px; }
 nav.more a { margin-right: 14px; white-space: nowrap; }
 footer { margin-top: 20px; text-align: center; font-size: 14px; color: var(--app-text-secondary); }
+
+/* Difficulty table — each row ends in a link that opens that level. */
+.levels { width: 100%; border-collapse: collapse; margin: 14px 0 6px; font-size: 15px; }
+.levels th, .levels td { padding: 10px 8px; text-align: left; border-bottom: 1px solid var(--app-border); vertical-align: top; }
+.levels th { font-size: 13px; text-transform: uppercase; letter-spacing: .04em; color: var(--app-text-secondary); }
+.levels td:last-child, .levels th:last-child { text-align: right; white-space: nowrap; }
+.levels .play { font-weight: 600; text-decoration: none; }
+.levels .play::after { content: ' →'; }
+@media (max-width: 480px) { .levels th:nth-child(3), .levels td:nth-child(3) { display: none; } }
+
+/* Hub page — one card per article. */
+.cards { display: grid; gap: 12px; margin: 18px 0 6px; }
+.card {
+  display: block; padding: 16px 18px; border-radius: 16px; text-decoration: none; color: inherit;
+  background: color-mix(in srgb, var(--app-card) 45%, transparent); border: 1px solid var(--app-border);
+}
+.card strong { display: block; color: var(--brand-primary); font-size: 17px; margin-bottom: 2px; }
+.card span { color: var(--app-text-secondary); font-size: 15px; }
