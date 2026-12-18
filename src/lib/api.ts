@@ -119,6 +119,29 @@ export async function spendCoins(amount: number, reason: string, metadata?: Reco
   return data as { ok: boolean; balance?: number; reason?: string };
 }
 
+// === Streak ===
+
+export interface StreakMilestoneClaim {
+  awarded: boolean;
+  milestone?: number;
+  coins?: number;
+  balance?: number;
+}
+
+/**
+ * Collect the coin reward for a streak milestone reached today.
+ *
+ * Safe to call after any daily win: the server pays each milestone once and
+ * ignores a streak that was not extended today.
+ */
+export async function claimStreakMilestone(): Promise<StreakMilestoneClaim | null> {
+  const { data: { user } } = await supabase.auth.getUser();
+  if (!user || user.is_anonymous) return null;
+  const { data, error } = await supabase.rpc('claim_streak_milestone');
+  if (error) throw error;
+  return data as StreakMilestoneClaim;
+}
+
 // === Random Mode ===
 export async function getRandomModeStats(): Promise<{ current_win_streak: number; longest_win_streak: number; total_played: number } | null> {
   const { data: { user } } = await supabase.auth.getUser();

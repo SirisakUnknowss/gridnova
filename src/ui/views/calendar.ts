@@ -5,7 +5,8 @@
 import { bottomNavHTML, wireBottomNav, type BottomNavCallbacks } from '../components/bottom-nav';
 import { ic } from '@ui/icons';
 import { ACCOUNTS_ENABLED } from '@lib/platform';
-import { formatTime, todayUtc } from '@lib/format';
+import { formatNumber, formatTime, todayUtc } from '@lib/format';
+import { nextStreakMilestone } from '@lib/streak';
 import { getMyDailyCalendar, type DailyCalendarEntry } from '@lib/api';
 import { useStore } from '@state/store';
 import { generateDailyPuzzle, difficultyForDayOfWeek } from '@engine/generator';
@@ -23,6 +24,22 @@ function dayStatus(entry: DailyCalendarEntry | undefined, isFuture: boolean): 's
   if (isFuture) return 'upcoming';
   if (!entry) return 'missed';
   return entry.mistakes > 0 ? 'mistakes' : 'solved';
+}
+
+/** What the next streak milestone pays, and how close it is. */
+function milestoneHTML(streak: number | null): string {
+  if (streak === null) return '';
+  const next = nextStreakMilestone(streak);
+  if (!next) return '';
+  const pct = Math.round((streak / next.days) * 100);
+  return `
+      <div class="cal-milestone">
+        <div class="cal-milestone-text">
+          <span>${next.remaining} more day${next.remaining === 1 ? '' : 's'} to a ${next.days}-day streak</span>
+          <strong>+${formatNumber(next.coins)} coins</strong>
+        </div>
+        <div class="cal-milestone-bar"><i style="width:${pct}%"></i></div>
+      </div>`;
 }
 
 export function mountCalendarView(root: HTMLElement, props: CalendarProps): { unmount: () => void } {
@@ -59,6 +76,7 @@ export function mountCalendarView(root: HTMLElement, props: CalendarProps): { un
           <div class="cal-streak-label">Best</div>
         </div>
       </div>
+      ${milestoneHTML(userId ? state.currentStreak : null)}
 
       <div class="cal-nav">
         <button class="cal-nav-btn" id="cal-prev" aria-label="Previous month">${ic.back(26)}</button>

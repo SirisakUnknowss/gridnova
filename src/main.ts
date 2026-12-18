@@ -19,7 +19,8 @@ import { migrateFromV1, shouldMigrate } from './lib/migrate-v1';
 import { generatePuzzle, generateDailyPuzzle } from './engine/generator';
 import type { Difficulty } from './engine/types';
 import { DIFFICULTIES } from './engine/types';
-import { todayUtc } from './lib/format';
+import { formatNumber, todayUtc } from './lib/format';
+import { isStreakMilestone, STREAK_MILESTONE_COINS } from './lib/streak';
 import { mountHomeView } from './ui/views/home';
 import { mountPlayModeView } from './ui/views/play-mode';
 import { mountPracticeView } from './ui/views/practice';
@@ -1232,8 +1233,6 @@ function maybeShowLevelUp(prevLevel: number, newLevel: number) {
   }, 600);
 }
 
-const STREAK_MILESTONES = new Set([3, 7, 14, 30, 60, 100, 365]);
-
 async function refreshStreakAndToast() {
   try {
     const prevStreak = useStore.getState().currentStreak;
@@ -1245,14 +1244,32 @@ async function refreshStreakAndToast() {
       level: prog.level ?? useStore.getState().level,
       currentStreak: newStreak,
     });
-    if (newStreak > prevStreak) {
-      if (STREAK_MILESTONES.has(newStreak)) {
-        sfxStreakMilestone();
-        toast(`${newStreak}-day streak! Keep it up!`, 4000);
-      } else {
-        sfxCoin();
-        toast(`Streak saved — ${newStreak} day${newStreak === 1 ? '' : 's'}!`);
+    if (newStreak <= prevStreak) return;
+
+    if (isStreakMilestone(newStreak)) {
+      // The server owns the price map and pays each milestone once. Only
+      // promise coins it actually paid — a milestone already collected on
+      // another device, or a failed call, still deserves the celebration.
+      let paid: number | null = null;
+      try {
+        const claim = await api.claimStreakMilestone();
+        if (claim?.awarded) {
+          paid = claim.coins ?? STREAK_MILESTONE_COINS[newStreak];
+          if (typeof claim.balance === 'number') useStore.setState({ coins: claim.balance });
+        }
+      } catch (err) {
+        captureError(err, { phase: 'claimStreakMilestone' });
       }
+      sfxStreakMilestone();
+      toast(
+        paid === null
+          ? `${newStreak}-day streak! Keep it up!`
+          : `${newStreak}-day streak! +${formatNumber(paid)} coins`,
+        4000,
+      );
+    } else {
+      sfxCoin();
+      toast(`Streak saved — ${newStreak} day${newStreak === 1 ? '' : 's'}!`);
     }
   } catch (err) {
     console.warn('Streak refresh failed:', err);
