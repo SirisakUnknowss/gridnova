@@ -6216,7 +6216,8 @@ html body:is(.bg-default, :not([class*="bg-"])) .view--game {
 /* What today's Daily is worth to a streak — the reason to play before midnight. */
 .view--home .daily-streak-note {
   display: flex; align-items: center; justify-content: center; gap: 6px;
-  margin: 12px 0 0; padding: 7px 12px; border-radius: var(--radius-full);
+  width: 100%; margin: 12px 0 0; padding: 7px 12px; border-radius: var(--radius-full);
+  border: 1px solid transparent; font: inherit;
   font-size: 12px; font-weight: 600; line-height: 1.35; text-align: center;
   color: var(--app-text);
   background: color-mix(in srgb, var(--brand-primary) 10%, transparent);
@@ -6225,6 +6226,15 @@ html body:is(.bg-default, :not([class*="bg-"])) .view--game {
 .view--home .daily-streak-note--risk {
   color: var(--app-text);
   background: color-mix(in srgb, var(--color-warning) 22%, transparent);
+}
+.view--home .daily-streak-note--restore {
+  border: 1px solid color-mix(in srgb, var(--brand-primary) 35%, transparent);
+  cursor: pointer; color: var(--brand-primary);
+  background: color-mix(in srgb, var(--brand-primary) 8%, transparent);
+}
+.streak-restore-days {
+  display: inline-flex; align-items: center; justify-content: center; gap: 8px;
+  font-size: 26px; font-weight: 800; color: var(--app-text);
 }
 .view--home .daily-streak-note + .daily-entry-note { margin-top: 8px; }
 .view--home .daily-hero-stats { gap: 0; margin: 0; padding: 14px 0; border-top: 1px solid var(--app-border); border-bottom: 1px solid var(--app-border); }

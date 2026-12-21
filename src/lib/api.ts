@@ -142,6 +142,35 @@ export async function claimStreakMilestone(): Promise<StreakMilestoneClaim | nul
   return data as StreakMilestoneClaim;
 }
 
+export interface StreakRestoreOffer {
+  eligible: boolean;
+  days?: number;
+  price?: number;
+  reason?: string;
+}
+
+/** What it would cost to buy back a streak that broke yesterday, if anything. */
+export async function getStreakRestoreOffer(): Promise<StreakRestoreOffer> {
+  const { data, error } = await supabase.rpc('streak_restore_offer');
+  if (error) throw error;
+  return (data ?? { eligible: false }) as StreakRestoreOffer;
+}
+
+export interface StreakRestoreResult {
+  ok: boolean;
+  days?: number;
+  coins?: number;
+  balance?: number;
+  reason?: string;
+}
+
+/** Pay to put the streak back as of yesterday. Today's Daily still has to be played. */
+export async function restoreStreak(): Promise<StreakRestoreResult> {
+  const { data, error } = await supabase.rpc('restore_streak');
+  if (error) throw error;
+  return data as StreakRestoreResult;
+}
+
 // === Random Mode ===
 export async function getRandomModeStats(): Promise<{ current_win_streak: number; longest_win_streak: number; total_played: number } | null> {
   const { data: { user } } = await supabase.auth.getUser();

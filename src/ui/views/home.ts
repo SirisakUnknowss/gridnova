@@ -9,7 +9,9 @@ import { useStore, accountScope } from '@state/store';
 import { getMonthlyStatus } from '@lib/monthly-challenge';
 import { currentMonthly } from '@lib/monthly-discovery';
 import { formatCompact, formatNumber, todayUtc } from '@lib/format';
-import { nextStreakMilestone, streakStatus } from '@lib/streak';
+import { canOfferRestore, nextStreakMilestone, previousUtcDate, streakStatus } from '@lib/streak';
+import { showStreakRestoreConfirm } from '../components/streak-restore';
+import { toast } from '@lib/toast';
 import { levelProgress } from '@lib/level';
 import { bottomNavHTML, wireBottomNav, type BottomNavCallbacks } from '../components/bottom-nav';
 import { isMuted, toggleMute } from '@lib/sound';
@@ -128,7 +130,7 @@ export function homeViewHTML(quickPlay?: HomeViewProps['quickPlay']): string {
           <span class="daily-hero-diff">${todayDifficulty.charAt(0).toUpperCase() + todayDifficulty.slice(1)}</span>
         </div>
         <button class="btn playmode-card-v2-btn" id="home-daily-play">Play Daily <span aria-hidden="true">›</span></button>
-        <div class="daily-streak-note" id="home-daily-streak" hidden></div>
+        <button type="button" class="daily-streak-note" id="home-daily-streak" hidden disabled></button>
         <div class="daily-entry-note" id="home-daily-entry">${ACCOUNTS_ENABLED ? `${ic.heart(14)} 1 heart · Refunded on win` : 'Same puzzle for every player worldwide'}</div>
         <div class="daily-hero-stats">
           <div class="daily-hero-stat"><div class="daily-stat-icon" aria-hidden="true">${ic.daily(22)}</div><div class="daily-hero-stat-value" id="home-daily-status">Not played<br>today</div></div>
@@ -287,7 +289,7 @@ export function mountHomeView(root: HTMLElement, props: HomeViewProps): { unmoun
 
   // The streak only lives in Daily Recap, two taps away, so Home never said
   // what a player stands to lose by skipping today. Members see it here.
-  const streakNote = root.querySelector<HTMLElement>('#home-daily-streak')!;
+  const streakNote = root.querySelector<HTMLButtonElement>('#home-daily-streak')!;
   function renderStreakNote(playedToday: boolean) {
     const s = useStore.getState();
     if (!ACCOUNTS_ENABLED || !s.user || s.user.is_anonymous) return;
@@ -306,9 +308,48 @@ export function mountHomeView(root: HTMLElement, props: HomeViewProps): { unmoun
       streakNote.className = 'daily-streak-note';
       streakNote.innerHTML = `${ic.streak(14)} Play today to start a streak${reward}`;
     }
+    streakNote.disabled = true;
     streakNote.hidden = false;
   }
   renderStreakNote(false);
+
+  // A streak that broke on a single missed day can be bought back. Ask the
+  // server only when the local state says there is plausibly something to buy.
+  function offerRestore() {
+    const s = useStore.getState();
+    if (!ACCOUNTS_ENABLED || !s.user || s.user.is_anonymous) return;
+    if (!canOfferRestore(s.currentStreak, s.lastDailyPlayed, today)) return;
+    void api.getStreakRestoreOffer().then((offer) => {
+      if (!offer.eligible || !offer.days || !offer.price || !sameAccount()) return;
+      streakNote.className = 'daily-streak-note daily-streak-note--restore';
+      streakNote.innerHTML = `${ic.streak(14)} ${offer.days}-day streak lost — restore for ${formatNumber(offer.price)} coins`;
+      streakNote.disabled = false;
+      streakNote.hidden = false;
+      streakNote.onclick = async () => {
+        const go = await showStreakRestoreConfirm({
+          days: offer.days!,
+          price: offer.price!,
+          balance: useStore.getState().coins,
+        });
+        if (!go) return;
+        try {
+          const result = await api.restoreStreak();
+          if (!result.ok) {
+            toast(result.reason === 'insufficient_coins' ? 'Not enough coins' : 'Could not restore your streak');
+            return;
+          }
+          if (typeof result.balance === 'number') useStore.setState({ coins: result.balance });
+          useStore.setState({ lastDailyPlayed: previousUtcDate(today) });
+          streakNote.onclick = null;
+          renderStreakNote(false);
+          toast(`${result.days}-day streak restored — play today to keep it`, 4000);
+        } catch {
+          toast('Could not restore your streak');
+        }
+      };
+    }).catch(() => { });
+  }
+  offerRestore();
 
   function markCompleted() {
     alreadyCompleted = true;

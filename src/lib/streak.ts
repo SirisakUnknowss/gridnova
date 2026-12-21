@@ -55,8 +55,24 @@ export function streakStatus(
   return { status: 'none', days: 0 };
 }
 
-function previousUtcDate(date: string): string {
+export function previousUtcDate(date: string): string {
   const d = new Date(`${date}T00:00:00Z`);
   d.setUTCDate(d.getUTCDate() - 1);
   return d.toISOString().slice(0, 10);
+}
+
+/**
+ * Could this player be offered their streak back?
+ *
+ * A cheap local check so Home only asks the server when there is plausibly
+ * something to sell: the streak was worth keeping and exactly one day was
+ * missed. The server decides for real — it also knows when they last bought one.
+ */
+export function canOfferRestore(
+  streak: number,
+  lastDailyPlayed: string | null,
+  today: string,
+): boolean {
+  if (streak < 3 || !lastDailyPlayed) return false;
+  return lastDailyPlayed === previousUtcDate(previousUtcDate(today));
 }

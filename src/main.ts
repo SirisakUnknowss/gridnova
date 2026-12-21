@@ -21,6 +21,7 @@ import type { Difficulty } from './engine/types';
 import { DIFFICULTIES } from './engine/types';
 import { formatNumber, todayUtc } from './lib/format';
 import { isStreakMilestone, STREAK_MILESTONE_COINS } from './lib/streak';
+import { toast } from './lib/toast';
 import { mountHomeView } from './ui/views/home';
 import { mountPlayModeView } from './ui/views/play-mode';
 import { mountPracticeView } from './ui/views/practice';
@@ -1393,14 +1394,6 @@ async function refreshVisitorStats() {
 // =====================================================================
 // Toast
 // =====================================================================
-function toast(msg: string, durationMs = 2500) {
-  const t = document.createElement('div');
-  t.className = 'toast';
-  t.textContent = msg;
-  document.body.appendChild(t);
-  setTimeout(() => t.remove(), durationMs);
-}
-
 // =====================================================================
 // Utilities
 // =====================================================================

@@ -1,6 +1,6 @@
 import { describe, it, expect } from 'vitest';
 import { readFileSync } from 'node:fs';
-import { STREAK_MILESTONE_COINS, isStreakMilestone, nextStreakMilestone, streakStatus } from '../../src/lib/streak';
+import { STREAK_MILESTONE_COINS, canOfferRestore, isStreakMilestone, nextStreakMilestone, streakStatus } from '../../src/lib/streak';
 
 describe('streak milestones', () => {
   it('matches the price map the server pays from', () => {
@@ -52,5 +52,31 @@ describe('streak status', () => {
   it('has nothing to say without a streak', () => {
     expect(streakStatus(0, null, today)).toEqual({ status: 'none', days: 0 });
     expect(streakStatus(5, null, today)).toEqual({ status: 'none', days: 0 });
+  });
+});
+
+describe('streak restore eligibility', () => {
+  const today = '2026-12-21';
+
+  it('offers a restore after exactly one missed day', () => {
+    expect(canOfferRestore(12, '2026-12-19', today)).toBe(true);
+  });
+
+  it('says nothing while the streak is still alive', () => {
+    expect(canOfferRestore(12, '2026-12-20', today)).toBe(false);
+    expect(canOfferRestore(12, today, today)).toBe(false);
+  });
+
+  it('gives up after two missed days', () => {
+    expect(canOfferRestore(12, '2026-12-18', today)).toBe(false);
+  });
+
+  it('leaves short streaks alone', () => {
+    expect(canOfferRestore(2, '2026-12-19', today)).toBe(false);
+    expect(canOfferRestore(0, null, today)).toBe(false);
+  });
+
+  it('crosses a month boundary', () => {
+    expect(canOfferRestore(5, '2026-11-29', '2026-12-01')).toBe(true);
   });
 });
