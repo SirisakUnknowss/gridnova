@@ -72,17 +72,21 @@ other branch deploys nothing.
 | Env | Branch | Web URL | Supabase project |
 |---|---|---|---|
 | Production | `main` | `gridnova.pages.dev` | `sudoku-daily` (`sqjllqilozhxbzvfjhra`) |
-| Staging | `staging` | `staging.gridnova.pages.dev` | separate project (`xrtgcxofjisqaigaaboy`) |
+| Staging | `staging` | `staging.gridnova.pages.dev` | separate project (`ovonfkjwhckjgqozcsso`) |
 
 Staging and production use **separate Supabase projects**, owned by **different Supabase
-accounts** — check which project you are in before running SQL (the dashboard labels prod
-`main · PRODUCTION`). The web build gets its URL/anon key from GitHub Environment secrets
+accounts** — check the project ref before running SQL. Do not go by the `production` label:
+Supabase shows it on both projects. `xrtgcxofjisqaigaaboy` is a retired staging project;
+never apply anything there. The web build gets its URL/anon key from GitHub Environment secrets
 (`staging` vs `production`) in `deploy-web.yml`; `scripts/verify-staging-backend.mjs` fails
 a staging build that points anywhere else. The admin panel picks the project by hostname
 (`staging.*` / `localhost` → staging).
 
 Migrations are **not** applied on push (`deploy-supabase.yml` is manual, main-only, edge
-functions only). Apply each new migration to **both** projects by hand, staging first.
+functions only). Apply each new migration to **both** projects by hand, staging first:
+`supabase db query --remote=<ref> -f <file>`. Never `supabase db push` — staging has no
+migration history table, so it would replay every old migration. The CLI holds one login at
+a time; run `supabase projects list` first to confirm which account is active.
 
 ---
 
