@@ -14,6 +14,15 @@ export interface ReleaseNote {
 
 export const RELEASES: ReleaseNote[] = [
   {
+    version: '2.6.0', date: '2026-12-22', title: 'Your Streak Pays Off',
+    changes: [
+      { icon: 'streak', text: 'Keep your Daily streak going to earn coins, from 100 at 3 days up to 30,000 at 365 days.' },
+      { icon: 'home', text: 'Home now shows your streak and the next reward you are playing toward.' },
+      { icon: 'coin', text: 'Missed a single day? Restore a streak of 3 days or more with coins, once every 30 days.' },
+      { icon: 'sparkle', text: 'Leveling up now pays its 50 bonus coins per level.' },
+    ],
+  },
+  {
     version: '2.3.0', date: '2026-12-02', title: 'Richer Daily Quests',
     changes: [
       { icon: 'quests', text: '28 new Daily Quests across Time Attack, Random Mode, Daily Puzzle, Monthly Challenge, coins, XP, and high-score goals.' },
