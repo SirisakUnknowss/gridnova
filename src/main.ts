@@ -81,7 +81,8 @@ import { computeDailyCoinReward, computePracticeCoinReward, computeXpReward } fr
 import { trackVisit, heartbeat, leaveOnline, getVisitorStats, submitGuestScore, migrateGuestScores, logView } from './lib/api';
 import { useVisitorStore } from './state/visitor-store';
 import { ACCOUNTS_ENABLED, IS_CRAZYGAMES, initCrazyGames } from './lib/platform';
-import { initInstallPromptCapture } from './lib/retention-prompts';
+import { initInstallPromptCapture, takeReminderOffer } from './lib/retention-prompts';
+import { showReminderOffer } from './ui/components/reminder-offer';
 
 initCrazyGames();
 initInstallPromptCapture();
@@ -1170,7 +1171,12 @@ async function handleWin(
     isGuest,
     challengeOutcome: extra?.challengeOutcome,
     playNow: isGuest && extra?.playNow,
-    onContinue: isGuest && extra?.playNow ? () => void playPractice('easy') : showHome,
+    onContinue: isGuest && extra?.playNow ? () => void playPractice('easy')
+      : result.mode === 'daily' && !isGuest ? () => {
+        showHome();
+        if (takeReminderOffer()) showReminderOffer(useStore.getState().currentStreak);
+      }
+      : showHome,
     onChallengeFriend: !IS_CRAZYGAMES && extra?.challengeSeed
       ? () => void shareFriendChallenge(extra.challengeSeed!, result)
       : undefined,

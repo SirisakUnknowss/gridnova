@@ -33,3 +33,9 @@ export async function vapidAuthorization(endpoint: string, publicKey: string, pr
 export function allowedPushEndpoint(endpoint: string): boolean {
   try { const url = new URL(endpoint); return url.protocol === 'https:' && !url.username && !url.password && (!url.port || url.port === '443') && ['fcm.googleapis.com', 'updates.push.services.mozilla.com', 'web.push.apple.com'].includes(url.hostname); } catch { return false; }
 }
+/** Builds the signing key from the raw base64url pair that `web-push generate-vapid-keys` prints. */
+export function vapidJwk(publicKey: string, privateKey: string): JsonWebKey {
+  const point = decode64(publicKey);
+  if (point.length !== 65 || point[0] !== 4 || decode64(privateKey).length !== 32) throw new Error('Invalid VAPID key pair');
+  return { kty: 'EC', crv: 'P-256', x: encode64(point.slice(1, 33)), y: encode64(point.slice(33)), d: encode64(decode64(privateKey)), ext: true };
+}

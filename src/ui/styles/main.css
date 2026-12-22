@@ -6234,6 +6234,8 @@ html body:is(.bg-default, :not([class*="bg-"])) .view--game {
   cursor: pointer; color: var(--brand-primary);
   background: color-mix(in srgb, var(--brand-primary) 8%, transparent);
 }
+/* Long titles would otherwise run under the close button on phones */
+#streak-restore-root h2, #reminder-offer-root h2 { padding: 0 32px; }
 .streak-restore-days {
   display: inline-flex; align-items: center; justify-content: center; gap: 8px;
   font-size: 26px; font-weight: 800; color: var(--app-text);

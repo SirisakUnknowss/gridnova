@@ -1,4 +1,5 @@
 import { IS_CRAZYGAMES } from './platform';
+import { setPushPref } from './prefs';
 import { enablePushNotifications, isPushConfigured, isPushSupported } from './push';
 
 const PWA_INSTALLED_KEY = 'gn_pwa_installed_v1';
@@ -75,6 +76,31 @@ export async function runInstallPrompt(): Promise<'accepted' | 'dismissed'> {
 
 export async function runPushReminderPrompt(): Promise<'accepted' | 'dismissed' | 'blocked'> {
   const ok = await enablePushNotifications();
-  if (ok) return 'accepted';
+  if (ok) {
+    setPushPref(true);
+    return 'accepted';
+  }
   return typeof Notification !== 'undefined' && Notification.permission === 'denied' ? 'blocked' : 'dismissed';
+}
+
+const REMINDER_OFFER_KEY = 'gn_reminder_offer_v1';
+const REMINDER_OFFER_LIMIT = 3;
+const REMINDER_OFFER_GAP_MS = 7 * 24 * 60 * 60 * 1000;
+
+/** Ask at most three times, a week apart: a player who keeps saying no means it. */
+export function reminderOfferDue(stored: string | null, now: number): boolean {
+  if (!stored) return true;
+  const [count, last] = stored.split(':').map(Number);
+  if (!Number.isFinite(count) || !Number.isFinite(last)) return true;
+  return count < REMINDER_OFFER_LIMIT && now - last >= REMINDER_OFFER_GAP_MS;
+}
+
+/** True when the offer should be shown now; also records that it was. */
+export function takeReminderOffer(now = Date.now()): boolean {
+  if (!canEnablePushReminders()) return false;
+  const stored = safeGet(REMINDER_OFFER_KEY);
+  if (!reminderOfferDue(stored, now)) return false;
+  const count = Number(stored?.split(':')[0]) || 0;
+  safeSet(REMINDER_OFFER_KEY, `${count + 1}:${now}`);
+  return true;
 }
