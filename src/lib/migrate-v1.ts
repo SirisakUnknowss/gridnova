@@ -52,7 +52,6 @@ export interface MigrationResult {
   imported?: {
     practiceProgress: number;
     history: number;
-    bonusCoins: number;
   };
   error?: string;
 }
@@ -176,23 +175,6 @@ export async function migrateFromV1(): Promise<MigrationResult> {
       .update({ display_name: v1.currentUser })
       .eq('id', user.id);
 
-    // === 5. Migrator bonus coins (via RPC if available, else direct) ===
-    const BONUS_COINS = 200;
-    try {
-      const { error } = await supabase.rpc('grant_coins', {
-        p_user_id: user.id,
-        p_amount: BONUS_COINS,
-        p_reason: 'migration_v1_bonus',
-        p_metadata: { v1_username: v1.currentUser },
-      });
-      if (error) {
-        // Fallback: direct update (only works if RLS allows — usually not in production)
-        console.warn('grant_coins RPC failed, skipping bonus:', error.message);
-      }
-    } catch (rpcErr) {
-      console.warn('grant_coins RPC unavailable, skipping bonus');
-    }
-
     // === Mark done ===
     localStorage.setItem(MIGRATED_FLAG, 'true');
     localStorage.setItem('migrated_at', new Date().toISOString());
@@ -203,7 +185,6 @@ export async function migrateFromV1(): Promise<MigrationResult> {
       imported: {
         practiceProgress: practiceProgressCount,
         history: historyCount,
-        bonusCoins: BONUS_COINS,
       },
     };
   } catch (err) {
