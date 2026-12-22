@@ -216,3 +216,11 @@ export const RELEASES: ReleaseNote[] = [
     ],
   },
 ];
+
+/** Not every version ships player-facing notes, so a plain "version changed"
+ *  check would show players the same notes again after a quiet release. */
+export function hasUnseenRelease(seenVersion: string, releases: ReleaseNote[] = RELEASES): boolean {
+  const newest = releases[0]?.version;
+  return newest !== undefined
+    && newest.localeCompare(seenVersion, 'en', { numeric: true }) > 0;
+}

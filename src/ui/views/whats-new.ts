@@ -2,7 +2,7 @@
 // "What's New" modal — renders curated release notes from lib/releases.
 // Also exposes a "show once after an update" helper for boot.
 // =====================================================================
-import { RELEASES } from '@lib/releases';
+import { RELEASES, hasUnseenRelease } from '@lib/releases';
 import { APP_VERSION } from '@lib/version';
 import { escapeHtml } from '@lib/format';
 import { ic } from '@ui/icons';
@@ -104,14 +104,14 @@ function markWhatsNewSeen(): void {
   try { localStorage.setItem(SEEN_KEY, APP_VERSION); } catch { /* private mode */ }
 }
 
-/** True the first time the app runs after the version changed. */
+/** True the first time the app runs with release notes newer than the last version seen. */
 export function shouldAutoShowWhatsNew(): boolean {
   try {
     const seen = localStorage.getItem(SEEN_KEY);
     // Never show on a fresh install (no prior version to compare against) —
     // only returning players who just updated should get the popup.
     if (seen === null) { markWhatsNewSeen(); return false; }
-    return seen !== APP_VERSION && RELEASES.length > 0;
+    return hasUnseenRelease(seen);
   } catch {
     return false;
   }
