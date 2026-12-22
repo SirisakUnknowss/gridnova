@@ -6222,6 +6222,8 @@ html body:is(.bg-default, :not([class*="bg-"])) .view--game {
   color: var(--app-text);
   background: color-mix(in srgb, var(--brand-primary) 10%, transparent);
 }
+/* `display` above beats the UA `[hidden]` rule, so restate it explicitly */
+.view--home .daily-streak-note[hidden] { display: none; }
 .view--home .daily-streak-note svg { flex: none; }
 .view--home .daily-streak-note--risk {
   color: var(--app-text);
