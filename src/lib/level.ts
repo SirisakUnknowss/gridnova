@@ -12,6 +12,9 @@ export function xpForLevel(level: number): number {
   return Math.floor(100 * Math.pow(Math.max(1, level), 1.4));
 }
 
+/** Coins per level gained. Display only for members — grant_xp is what pays. */
+export const LEVEL_UP_COINS = 50;
+
 /**
  * Practice/Random mode gets bonus free hints as a level perk: +1 per 20
  * levels, capped at +3 (6 total at level 60+). Daily mode is intentionally

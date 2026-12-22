@@ -74,7 +74,7 @@ import { applyBackground } from './lib/backgrounds';
 import { applyBoardColorFromItem } from './lib/board-colors';
 import { initPurchases, isPremiumEntitled } from './lib/purchases';
 import { setPremium } from './lib/premium';
-import { applyXpGain } from './lib/level';
+import { applyXpGain, LEVEL_UP_COINS } from './lib/level';
 import { initSound, playBgMusic, sfxCoin, sfxStreakMilestone, sfxLevelUp } from './lib/sound';
 import { signOut } from './lib/auth';
 import { computeDailyCoinReward, computePracticeCoinReward, computeXpReward } from './engine/scoring';
@@ -1237,9 +1237,19 @@ async function handleTimeAttackWin(result: GameResult, tier: TimeAttackTier, tic
 
 function maybeShowLevelUp(prevLevel: number, newLevel: number) {
   if (newLevel <= prevLevel) return;
+  const rewardCoins = LEVEL_UP_COINS * (newLevel - prevLevel);
+  const { user } = useStore.getState();
+  if (!user || user.is_anonymous) {
+    useStore.setState({ coins: useStore.getState().coins + rewardCoins });
+  } else {
+    // The server has already paid, along with any medal coins — show its balance.
+    void api.getWallet().then((wallet) => {
+      if (wallet) useStore.setState({ coins: Number(wallet.coins ?? 0) });
+    }).catch(() => { });
+  }
   setTimeout(() => {
     sfxLevelUp();
-    showLevelUpModal({ newLevel, rewardCoins: 50 * (newLevel - prevLevel) });
+    showLevelUpModal({ newLevel, rewardCoins });
   }, 600);
 }
 
