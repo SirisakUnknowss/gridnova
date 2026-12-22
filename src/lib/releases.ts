@@ -14,6 +14,14 @@ export interface ReleaseNote {
 
 export const RELEASES: ReleaseNote[] = [
   {
+    version: '2.7.0', date: '2026-12-22', title: 'Never Miss a Daily',
+    changes: [
+      { icon: 'daily', text: 'Daily reminders are working again: one a day, only when you haven’t played yet.' },
+      { icon: 'gift', text: 'Your reminder shows the streak you are keeping and the coins you are about to earn.' },
+      { icon: 'sparkle', text: 'Turn reminders on right after finishing a Daily, or anytime in Settings.' },
+    ],
+  },
+  {
     version: '2.6.0', date: '2026-12-22', title: 'Your Streak Pays Off',
     changes: [
       { icon: 'gift', text: 'Keep your Daily streak going to earn coins, from 100 at 3 days up to 30,000 at 365 days.' },
