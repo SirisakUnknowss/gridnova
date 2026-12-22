@@ -1253,6 +1253,7 @@ async function refreshStreakAndToast() {
       xp: Number(prog.xp ?? useStore.getState().xp),
       level: prog.level ?? useStore.getState().level,
       currentStreak: newStreak,
+      longestStreak: prog.longest_streak ?? useStore.getState().longestStreak,
       lastDailyPlayed: prog.last_daily_played ?? null,
     });
     if (newStreak <= prevStreak) return;
