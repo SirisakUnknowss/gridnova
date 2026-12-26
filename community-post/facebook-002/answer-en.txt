@@ -1,0 +1,1 @@
+Answer: 1 ✅ Row 5 is missing 1, 4 and 9. Column E already has 4, and the 3×3 box already has 9. Only 1 is left.

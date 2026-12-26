@@ -1,0 +1,1 @@
+Answer: Y ✅ X is out because row 8 already has 7. Z is out because column B already has 7. Only Y is left.

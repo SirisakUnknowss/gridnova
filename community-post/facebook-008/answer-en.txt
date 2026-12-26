@@ -1,0 +1,1 @@
+Answer: X ✅ Y is out because row 9 already has 9. Z is out because row 9 already has 9. Only X is left.

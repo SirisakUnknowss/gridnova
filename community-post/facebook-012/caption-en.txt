@@ -1,0 +1,11 @@
+🧠 A hard board, but you can solve this cell if you look in the right place.
+
+Is the yellow cell 6, 7 or 8?
+
+Hint: Row 5 is only missing 6, 7 and 8. Check column F and the 3×3 box to rule numbers out.
+Comment your answer 👇 The solution comes tomorrow.
+
+Want to finish this board? Open the link and tap Accept Challenge. Free, no sign-up.
+https://gridnova.pages.dev/?c=eyJzIjoicHJhY3RpY2U6aGFyZDo0MjkiLCJkIjoiaGFyZCIsInQiOjEyMDAsIm4iOiJHcmlkTm92YSJ9&utm_source=facebook&utm_medium=organic_social&utm_campaign=sudoku_012
+
+#GridNova #Sudoku #PuzzleGame
