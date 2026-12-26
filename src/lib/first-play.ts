@@ -1,5 +1,6 @@
 import type { Difficulty } from '../engine/types';
 import { getSessionId } from './api';
+import { IS_CRAZYGAMES } from './platform';
 import { supabase } from './supabase';
 import type { GameInProgress } from './local-db';
 
@@ -9,6 +10,9 @@ const sent = new Set<string>();
 let pending = Promise.resolve();
 
 export function milestone(step: Step) {
+  // The guest funnel ends in a signup, which CrazyGames players can't reach —
+  // counting them would only drag its rates down.
+  if (IS_CRAZYGAMES) return;
   const day = new Date().toISOString().slice(0, 10);
   const key = 'gn_milestone_' + step;
   const session = getSessionId();

@@ -1,0 +1,9 @@
+3, 4 หรือ 6 🧐 ช่องสีเหลืองตรงกลางต้องเป็นเลขไหน?
+
+ลองดูแถวกลางก่อน แล้วใช้คอลัมน์กับกรอบ 3×3 ช่วยตัดตัวเลือก ใครได้คำตอบแล้ว คอมเมนต์บอกหน่อยว่าตัดเลขไหนออกก่อน 👇
+
+เล่นกระดานเดียวกับในภาพให้จบใน 10 นาที ⏱️
+กดลิงก์แล้วเลือก Accept Challenge ได้เลย
+https://gridnova.pages.dev/?c=eyJzIjoicHJhY3RpY2U6ZWFzeToxMCIsImQiOiJlYXN5IiwidCI6NjAwLCJuIjoiR3JpZE5vdmEifQ&utm_source=facebook&utm_medium=organic_social&utm_campaign=sudoku_001
+
+#GridNova #ซูโดกุ #Sudoku

@@ -103,6 +103,8 @@ export function wireInfoButtons(root: HTMLElement): void {
 export function showModeInfoModal(key: ModeInfoKey): void {
   document.getElementById('mode-info-root')?.remove();
   const info = MODE_INFO[key];
+  // Hearts and win streaks only exist for players with an account.
+  const available = (items: string[]) => ACCOUNTS_ENABLED ? items : items.filter((line) => !/heart|streak/.test(line));
   const list = (items: string[]) => `<ul class="mode-info-list">${items.map((t) => `<li>${t}</li>`).join('')}</ul>`;
 
   const wrapper = document.createElement('div');
@@ -114,9 +116,9 @@ export function showModeInfoModal(key: ModeInfoKey): void {
       <img class="mode-info-hero" src="${infoIcon}" alt="" width="56" height="56">
       <h2 id="mode-info-title">${info.title}</h2>
       <h3 class="mode-info-heading">How to play</h3>
-      ${list(ACCOUNTS_ENABLED ? info.howToPlay : info.howToPlay.filter((line) => !line.includes('heart')))}
+      ${list(available(info.howToPlay))}
       <h3 class="mode-info-heading">Scoring</h3>
-      ${list(info.scoring)}
+      ${list(available(info.scoring))}
       <button class="btn btn--full" id="mode-info-ok" type="button">Got it</button>
     </div>
   `;

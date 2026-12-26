@@ -1,0 +1,12 @@
+GridNova: a free daily Sudoku you can play in your browser 🧩
+
+I'm a solo developer and this is my game. Everyone in the world gets the same puzzle each day, so the leaderboard is a fair race.
+
+• Daily puzzle with a global leaderboard
+• Practice from Easy to Expert
+• Time Attack: beat a 3, 5 or 10 minute clock
+• Free, no download, no sign-up
+
+What is your best time on an Easy board? Post it in the comments and I'll try to beat it.
+
+Play: https://gridnova.pages.dev/?play=easy&utm_source=facebook&utm_medium=group&utm_campaign=group_indieshowcase

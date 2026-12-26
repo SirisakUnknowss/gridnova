@@ -105,6 +105,7 @@ export interface GameInProgress {
   elapsed_seconds: number;
   mistakes: number;
   hints_left: number;
+  paid_hints_used?: number;
 }
 
 export async function saveGame(game: GameInProgress): Promise<void> {

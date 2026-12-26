@@ -126,7 +126,7 @@ export function mountGameView(root: HTMLElement, props: GameViewProps): { unmoun
   let livesLost = 0;     // resets to 0 on continue — drives hearts display + game-over trigger
   let continuesUsed = 0;
   const user = useStore.getState().user;
-  const guest = !IS_CRAZYGAMES && (!user || !!user.is_anonymous);
+  const guest = !user || !!user.is_anonymous;
   const quick = guest && !!(props.playNow || props.resume?.play_now);
   let movesForEngagement = props.resume?.placements ?? 0;
   let hintsLeft = FREE_HINTS;
@@ -148,12 +148,12 @@ export function mountGameView(root: HTMLElement, props: GameViewProps): { unmoun
   let autosaveHandle: number | null = null;
   let gameWon = false;
 
-  // Unique key for this game session (used for save/load)
+  // A shared challenge or Random board has no Practice stage to regenerate.
+  // Neither may overwrite or delete the player's saved Practice puzzle.
   const gameId = mode === 'daily'
     ? `${props.origin === 'monthly' ? 'monthly' : 'daily'}-${props.date ?? new Date().toISOString().slice(0, 10)}`
     : BOOK ? `book-${difficulty}`
-    : TA ? `time-attack-${TA.ticketId}`
-    : `practice-${difficulty}`;
+    : props.stage !== undefined ? `practice-${difficulty}` : null;
 
   // Restore saved state if resuming
   if (props.resume) {
@@ -174,6 +174,9 @@ export function mountGameView(root: HTMLElement, props: GameViewProps): { unmoun
       livesLost = Math.max(0, Math.min(r.lives_lost ?? mistakes, 2));
       continuesUsed = Math.max(0,Math.min(r.continues_used ?? 0,3));
       hintsLeft = Math.max(0, Math.min(r.hints_left ?? FREE_HINTS, FREE_HINTS));
+      // Older saves only recorded the revealed cells. Reloading must not reset the price.
+      const paid = r.paid_hints_used ?? r.hint_cells.length - FREE_HINTS;
+      if (Number.isInteger(paid)) paidHintsUsed = Math.max(0, Math.min(paid, PAID_HINT_COSTS.length));
       moves.push(...(r.moves as Move[]));
       const savedElapsed = r.elapsed_seconds ?? 0;
       const lastMoveMs = moves.length > 0 ? moves[moves.length - 1].t : 0;
@@ -183,7 +186,7 @@ export function mountGameView(root: HTMLElement, props: GameViewProps): { unmoun
       pausedMs = Date.now() - startTime - resumedMs;
     } catch {
       // Corrupted save — start fresh (board/masks already initialized as-new)
-      mistakes = 0; livesLost = 0; hintsLeft = FREE_HINTS;
+      mistakes = 0; livesLost = 0; hintsLeft = FREE_HINTS; paidHintsUsed = 0;
     }
   }
 
@@ -212,9 +215,9 @@ export function mountGameView(root: HTMLElement, props: GameViewProps): { unmoun
                   <span class="mode-dot" aria-hidden="true"></span>
                   <span>${props.origin === 'monthly' ? 'Monthly Challenge' : 'Daily Puzzle'}</span>
                 </div>
-                <button class="topbar-icon-btn" id="game-share-btn" title="Invite friends" style="color:var(--brand-primary);">
+                ${IS_CRAZYGAMES ? '' : `<button class="topbar-icon-btn" id="game-share-btn" title="Invite friends" style="color:var(--brand-primary);">
                   ${ic.share(20)}
-                </button>
+                </button>`}
                </div>`
             : `<button class="mode-pill" id="mode-pill-btn">
                 <span class="mode-dot" aria-hidden="true"></span>
@@ -261,7 +264,7 @@ export function mountGameView(root: HTMLElement, props: GameViewProps): { unmoun
             <div class="board-menu">
               <div class="gameover-title">Game Over</div>
               <div class="gameover-sub">3 mistakes — better luck next time!</div>
-              ${quick ? '<button class="btn btn--primary" id="gameover-signup">Sign up to save your next win</button>' : ''}
+              ${quick && !IS_CRAZYGAMES ? '<button class="btn btn--primary" id="gameover-signup">Sign up to save your next win</button>' : ''}
               <button class="board-menu-btn board-menu-btn--new" id="gameover-new">${quick ? 'Play Again' : 'New Game'}</button>
               <button class="board-menu-btn board-menu-btn--leave" id="gameover-leave">Leave Game</button>
             </div>
@@ -391,11 +394,7 @@ export function mountGameView(root: HTMLElement, props: GameViewProps): { unmoun
   }
 
   function saveProgress() {
-    if (gameWon) return;
-    // A Time Attack run can't be resumed — the deadline is wall-clock, so a
-    // restored game would already be over. Saving it would only leave a dead
-    // "continue" entry behind.
-    if (TA) return;
+    if (gameWon || !gameId) return;
     const notes: number[][] = [];
     for (let r = 0; r < 9; r++)
       for (let c = 0; c < 9; c++)
@@ -427,6 +426,7 @@ export function mountGameView(root: HTMLElement, props: GameViewProps): { unmoun
       elapsed_seconds: elapsedSeconds(),
       mistakes,
       hints_left: hintsLeft,
+      paid_hints_used: paidHintsUsed,
     } as GameInProgress & { notes: number[][] });
   }
 
@@ -727,6 +727,7 @@ export function mountGameView(root: HTMLElement, props: GameViewProps): { unmoun
     syncUndoRedo();
     rerender();
     checkWin();
+    saveProgress();
   }
 
   function updateHintButton() {
@@ -860,7 +861,7 @@ export function mountGameView(root: HTMLElement, props: GameViewProps): { unmoun
     gameplayStop();
     if (timerHandle) clearInterval(timerHandle);
     if (autosaveHandle) { clearInterval(autosaveHandle); autosaveHandle = null; }
-    void deleteGame(gameId);
+    if (gameId) void deleteGame(gameId);
 
     const lastMoveMs = moves.length > 0 ? moves[moves.length - 1].t : 0;
     const timeSeconds = Math.max(elapsedSeconds(), Math.floor(lastMoveMs / 1000));
@@ -911,7 +912,6 @@ export function mountGameView(root: HTMLElement, props: GameViewProps): { unmoun
     gameplayStop();
     if (timerHandle) { clearInterval(timerHandle); timerHandle = null; }
     if (autosaveHandle) { clearInterval(autosaveHandle); autosaveHandle = null; }
-    void deleteGame(gameId);
     sfxError();
     const overlay = root.querySelector('#gameover-overlay') as HTMLElement;
     const title = overlay.querySelector('.gameover-title') as HTMLElement;
@@ -928,7 +928,7 @@ export function mountGameView(root: HTMLElement, props: GameViewProps): { unmoun
     gameplayStop();
     if (timerHandle) { clearInterval(timerHandle); timerHandle = null; }
     if (autosaveHandle) { clearInterval(autosaveHandle); autosaveHandle = null; }
-    void deleteGame(gameId);
+    if (gameId) void deleteGame(gameId);
     const overlay = root.querySelector('#gameover-overlay') as HTMLElement;
     overlay.classList.add('open');
     props.onLose?.();
@@ -969,6 +969,7 @@ export function mountGameView(root: HTMLElement, props: GameViewProps): { unmoun
         livesLost = 0;
         renderHearts(0);
         resumeClock();
+        saveProgress();
         startClock();
       } catch {
         endGame();

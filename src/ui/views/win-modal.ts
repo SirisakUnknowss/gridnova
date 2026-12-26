@@ -1,3 +1,4 @@
+import { ACCOUNTS_ENABLED } from '@lib/platform';
 import celebration from '@images/space/trophyIcon.webp';
 // =====================================================================
 // Win modal — shown after game completion
@@ -152,7 +153,7 @@ export function showWinModal(props: WinModalProps): void {
 
       <div class="modal-buttons">
         ${props.onShare ? `<button class="btn btn--secondary" id="win-share">Share</button>` : ''}
-        <button class="btn${isGuest ? ' btn--secondary' : ''}" id="win-continue">${props.playNow ? 'Play Again' : isGuest ? 'Continue as Guest' : 'Continue'}</button>
+        <button class="btn${isGuest ? ' btn--secondary' : ''}" id="win-continue">${props.playNow ? 'Play Again' : isGuest && ACCOUNTS_ENABLED ? 'Continue as Guest' : 'Continue'}</button>
       </div>
     </div>
   `;

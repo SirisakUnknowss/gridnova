@@ -5,6 +5,8 @@
 import { supabase } from './supabase';
 import { getAttribution } from './attribution';
 import type { Move, Difficulty } from '@engine/types';
+import { spendGuestCoins } from './guest-progress';
+import { IS_CRAZYGAMES } from './platform';
 export { refillHeartsFull } from './hearts';
 
 // === Daily Puzzle ===
@@ -107,6 +109,8 @@ export async function claimWeeklyQuestReward(weekStart: string, questId: string)
 
 // === Wallet / Progression ===
 export async function spendCoins(amount: number, reason: string, metadata?: Record<string, unknown>): Promise<{ ok: boolean; balance?: number; reason?: string }> {
+  // CrazyGames players have no account and so no server wallet.
+  if (IS_CRAZYGAMES) return spendGuestCoins(amount);
   const { data: { user } } = await supabase.auth.getUser();
   if (!user) throw new Error('Not authenticated');
   const { data, error } = await supabase.rpc('spend_coins', {

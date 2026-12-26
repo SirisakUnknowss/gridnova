@@ -1,0 +1,16 @@
+I built a free Sudoku game with Claude Code. My game had 1,700 players in one day. Then fewer than 5% came back the next day.
+
+Getting the spike felt great. Watching the graph after it did not.
+
+What I built, solo, since May:
+• A daily puzzle that is the same for everyone, with a leaderboard
+• Practice from Easy to Expert, plus a time attack mode
+• Runs in the browser and can be installed like an app
+
+Stack: TypeScript, Vite and Supabase. No UI framework.
+
+What I got wrong: I kept adding features while most new visitors left the home page without starting a single game. Now my links open a puzzle directly.
+
+I'd love honest feedback from people who build things: play for two minutes and tell me the first thing that would stop you from coming back tomorrow.
+
+Free, no sign-up: https://gridnova.pages.dev/?play=easy&utm_source=facebook&utm_medium=group&utm_campaign=group_vibecoding

@@ -1,0 +1,1 @@
+Answer: 7 ✅ Column F is missing 1, 4 and 7. Row 2 already has 4, and the 3×3 box already has 1. Only 7 is left.

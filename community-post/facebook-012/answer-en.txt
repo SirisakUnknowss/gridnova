@@ -1,0 +1,1 @@
+Answer: 8 ✅ Row 5 is missing 6, 7 and 8. Column F already has 6, and the 3×3 box already has 7. Only 8 is left.

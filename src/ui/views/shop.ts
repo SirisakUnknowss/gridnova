@@ -14,6 +14,7 @@ import { escapeHtml, formatNumber } from '@lib/format';
 import { applyTheme, THEMES } from '@lib/themes';
 import { countUp, floatReward } from '@lib/animate';
 import { PREMIUM_THEMES, isPremium } from '@lib/premium';
+import { ACCOUNTS_ENABLED } from '@lib/platform';
 import { showPaywall } from './paywall';
 import { bottomNavHTML, wireBottomNav, type BottomNavCallbacks } from '../components/bottom-nav';
 import { ic } from '@ui/icons';
@@ -61,8 +62,11 @@ const AVATAR_SHOP_IDS = new Set(['avatar_face_happy', 'avatar_face_cool', 'avata
 
 const CATEGORY_TABS: { key: Category; label: string }[] = [
   { key: 'theme', label: 'Themes' },
-  { key: 'avatar', label: 'Avatars' },
-  { key: 'avatar_frame', label: 'Frames' },
+  // Guests can wear any theme, but avatars and frames need an account to own.
+  ...(ACCOUNTS_ENABLED ? [
+    { key: 'avatar' as const, label: 'Avatars' },
+    { key: 'avatar_frame' as const, label: 'Frames' },
+  ] : []),
 ];
 
 export function mountShopView(root: HTMLElement, props: ShopProps): { unmount: () => void } {

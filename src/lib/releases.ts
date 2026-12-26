@@ -14,6 +14,13 @@ export interface ReleaseNote {
 
 export const RELEASES: ReleaseNote[] = [
   {
+    version: '2.7.2', date: '2026-12-27', title: 'Keep Your Practice Progress',
+    changes: [
+      { icon: 'sparkle', text: 'Play a friend’s challenge or start a Random game without losing your saved Practice puzzle.' },
+      { icon: 'coin', text: 'When you resume a puzzle, the game remembers how many hints you bought and shows the correct price for the next one.' },
+    ],
+  },
+  {
     version: '2.7.0', date: '2026-12-22', title: 'Never Miss a Daily',
     changes: [
       { icon: 'daily', text: 'Daily reminders are working again: one a day, only when you haven’t played yet.' },

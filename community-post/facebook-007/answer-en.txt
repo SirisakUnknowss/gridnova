@@ -1,0 +1,1 @@
+Answer: 6 ✅ Row 1 is missing 1, 5 and 6. Column B already has 1, and the 3×3 box already has 5. Only 6 is left.
