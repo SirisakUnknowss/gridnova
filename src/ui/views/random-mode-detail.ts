@@ -1,3 +1,4 @@
+import { ACCOUNTS_ENABLED } from '@lib/platform';
 import { pageArtHTML } from '../components/page-art';
 // =====================================================================
 // Random Mode detail — current streak, empty state, Play Random
@@ -37,16 +38,20 @@ export function mountRandomModeDetailView(root: HTMLElement, props: RandomModeDe
 
   const body = root.querySelector<HTMLElement>('#rm-body')!;
 
+  // Win streaks are stored per account, so without accounts they would stay at 0
+  // forever: don't promise one there.
   function renderEmptyState() {
     body.innerHTML = `
+      ${ACCOUNTS_ENABLED ? `
       <div class="rm-empty-icon">0</div>
       <div class="rm-empty-title">Start your streak</div>
-      <div class="rm-empty-sub">You haven't played this mode yet — win your first game to start a streak.</div>
+      <div class="rm-empty-sub">You haven't played this mode yet — win your first game to start a streak.</div>` : ''}
 
       <div class="pm-tip-row">
         <span class="pm-tip-icon">${ic.target(18)}</span>
         <span>Random difficulty picked for you automatically — just tap and play.</span>
       </div>
+      ${ACCOUNTS_ENABLED ? `
       <div class="pm-tip-row">
         <span class="pm-tip-icon">${ic.warning(18)}</span>
         <span>Lose 1 game = streak resets to 0. Consistency matters more than raw count.</span>
@@ -54,7 +59,7 @@ export function mountRandomModeDetailView(root: HTMLElement, props: RandomModeDe
       <div class="pm-tip-row">
         <span class="pm-tip-icon">${ic.gift(18)}</span>
         <span>Bonus coins every 5-win streak — the longer you go, the more you earn.</span>
-      </div>
+      </div>` : ''}
 
       <button class="btn pm-detail-btn-primary pm-random-cta" id="rm-play">Play Random</button>
     `;

@@ -6,6 +6,7 @@ import { ic } from '@ui/icons';
 import { mountCollectionView } from './ui/views/collection';
 import { mountShopView } from './ui/views/shop';
 import { getGuestIdentity } from '@lib/guest-identity';
+import { keepGuestProgress } from '@lib/guest-progress';
 import loadingArt from '@images/space/loading.webp';
 // =====================================================================
 // Main entry point
@@ -85,6 +86,7 @@ import { initInstallPromptCapture, takeReminderOffer } from './lib/retention-pro
 import { showReminderOffer } from './ui/components/reminder-offer';
 
 initCrazyGames();
+if (IS_CRAZYGAMES) document.documentElement.classList.add('crazygames');
 initInstallPromptCapture();
 import { type GameInProgress, listGames, deleteGame } from './lib/local-db';
 
@@ -285,7 +287,7 @@ let resumePractice = false;
 
 function guestPlayer() {
   const user = useStore.getState().user;
-  return ACCOUNTS_ENABLED && (!user || !!user.is_anonymous);
+  return !user || !!user.is_anonymous;
 }
 
 function playPracticeResume(saved: GameInProgress) {
@@ -1530,6 +1532,7 @@ async function boot() {
     const guest = getGuestIdentity();
     useStore.setState({ profile: { display_name: guest.name }, inventory: [], equipped: { theme_id: null, background_id: null, board_color_id: null, avatar: { emoji: guest.emoji } } });
   }
+  if (IS_CRAZYGAMES) keepGuestProgress();
 
   if (guestPlayer()) {
     try {
@@ -1613,6 +1616,9 @@ async function boot() {
   } else {
     if (guestPlayer() && (offerFirstGame || resumePractice)) {
       markOnboarded();
+      // CrazyGames counts a visit only once it reaches a minute of play, and
+      // asks games to open on the board rather than on a menu.
+      if (IS_CRAZYGAMES && offerFirstGame) void quickPlay();
       return;
     }
     if (!hasCompletedOnboarding()) {

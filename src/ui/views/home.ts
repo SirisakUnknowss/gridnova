@@ -84,7 +84,7 @@ export function homeViewHTML(quickPlay?: HomeViewProps['quickPlay']): string {
 
       <!-- Header -->
       <div class="home-header">
-        <button class="home-user-btn" id="user-badge" type="button" aria-label="${isGuest ? 'Sign in' : 'Open profile'}">
+        <button class="home-user-btn" id="user-badge" type="button" aria-label="${isGuest && ACCOUNTS_ENABLED ? 'Sign in' : 'Open profile'}">
           <span class="home-avatar">${framedAvatarHTML(userIcon, isGuest ? null : state.equipped.frame_id, 38)}</span>
         </button>
         <div class="home-header-right">
@@ -113,7 +113,7 @@ export function homeViewHTML(quickPlay?: HomeViewProps['quickPlay']): string {
       ${isGuest && quickPlay ? `
         <div class="playmode-card-v2 quick-play">
           <button type="button" class="btn playmode-card-v2-btn" id="quick-play">${quickPlay === 'new' ? 'Play Now' : 'Continue Practice'}</button>
-          <div class="daily-entry-note">${quickPlay === 'new' ? 'Easy Sudoku · No hearts needed' : 'Resume your saved puzzle'}</div>
+          <div class="daily-entry-note">${quickPlay === 'new' ? ACCOUNTS_ENABLED ? 'Easy Sudoku · No hearts needed' : 'Easy Sudoku' : 'Resume your saved puzzle'}</div>
         </div>
       ` : isGuest && ACCOUNTS_ENABLED ? `
         <div class="home-save-banner" id="save-banner">

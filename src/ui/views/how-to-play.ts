@@ -1,3 +1,4 @@
+import { ACCOUNTS_ENABLED } from '@lib/platform';
 import { mountStaticContentView, type StaticContentProps } from './static-content';
 import { ic } from '@ui/icons';
 
@@ -29,7 +30,7 @@ export function mountHowToPlayView(root: HTMLElement, props: Pick<StaticContentP
           <li><b>Daily Puzzle</b> — one puzzle a day, shared by everyone. Compete on
             the global leaderboard by score.</li>
           <li><b>Practice</b> — play any difficulty, any time, as many times as you like.</li>
-          <li><b>Random</b> — one tap, random difficulty, builds a win streak.</li>
+          <li><b>Random</b> — one tap, random difficulty${ACCOUNTS_ENABLED ? ', builds a win streak' : ''}.</li>
         </ul>`,
       },
       {
@@ -40,10 +41,12 @@ export function mountHowToPlayView(root: HTMLElement, props: Pick<StaticContentP
           Three mistakes ends the game, so place carefully.</p>`,
       },
       {
-        heading: 'Coins, XP & Medals',
-        body: `<p>Finishing puzzles earns coins and XP. Coins unlock themes, avatars, and
+        heading: ACCOUNTS_ENABLED ? 'Coins, XP & Medals' : 'Coins & XP',
+        body: ACCOUNTS_ENABLED ? `<p>Finishing puzzles earns coins and XP. Coins unlock themes, avatars, and
           board colors in the Shop. XP levels you up, and medals unlock as you hit
-          play, streak, and skill milestones.</p>`,
+          play, streak, and skill milestones.</p>` : `<p>Finish puzzles to earn coins and XP.
+          Spend coins on extra hints in Practice or Random. Your coins, XP and level
+          are saved in this browser.</p>`,
       },
     ],
   });
